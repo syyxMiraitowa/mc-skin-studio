@@ -1,0 +1,2952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MC皮肤工坊" />
+  <title>MC 像素皮肤绘制工坊 — 64×64 双层 3D 皮肤编辑器</title>
+  <style>
+:root {
+  --bg: #0f131a;
+  --panel: #171d27;
+  --panel-alt: #1e2633;
+  --border: #2b3547;
+  --text: #e8edf5;
+  --muted: #93a1b8;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --success: #22c55e;
+  --danger: #ef4444;
+  --checker-a: #1e2532;
+  --checker-b: #161c26;
+}
+
+body.light-theme {
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --panel-alt: #f8fafc;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --muted: #64748b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --checker-a: #e2e8f0;
+  --checker-b: #f8fafc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overflow: hidden;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: 54px 1fr;
+  height: 100vh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.brand-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #22c55e, #3b82f6);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-success {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+  font-weight: 600;
+}
+
+.btn-success:hover {
+  background: #15803d;
+}
+
+.select-input {
+  padding: 6px 10px;
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  outline: none;
+  cursor: pointer;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: 268px 1fr 340px;
+  height: calc(100vh - 54px);
+  overflow: hidden;
+}
+
+.sidebar-left, .sidebar-right {
+  background: var(--panel);
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sidebar-left {
+  border-right: 1px solid var(--border);
+}
+
+.sidebar-right {
+  border-left: 1px solid var(--border);
+}
+
+.section-card {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.tool-btn {
+  padding: 7px 8px;
+  font-size: 12px;
+  justify-content: flex-start;
+}
+
+.size-row {
+  display: flex;
+  gap: 6px;
+}
+
+.size-row .btn {
+  flex: 1;
+  padding: 5px 0;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  padding: 3px 0;
+}
+
+.toggle-row input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.color-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-swatch-main {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+  background: none;
+}
+
+.hex-input {
+  flex: 1;
+  padding: 6px 8px;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.swatch:hover {
+  transform: scale(1.14);
+  z-index: 2;
+}
+
+.swatch.selected {
+  outline: 2px solid #fff;
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.center-stage {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--bg);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.part-tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.canvas-viewport {
+  position: relative;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.pixel-canvas-wrap {
+  position: relative;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  line-height: 0;
+}
+
+canvas.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  gap: 12px;
+}
+
+.preview-box {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(59, 130, 246, 0.16), transparent 70%), var(--bg);
+  border: 1px solid var(--border);
+}
+
+#preview3d {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.preview-hint {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  right: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  background: rgba(15, 19, 26, 0.55);
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+
+.part-vis-table {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 5px 8px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.vis-pill {
+  padding: 2px 8px;
+  font-size: 11px;
+  border-radius: 5px;
+}
+
+/* Mobile quick bar, bottom nav & export modal */
+.mobile-nav {
+  display: none;
+}
+
+.mobile-quickbar {
+  display: none;
+}
+
+.export-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 16px;
+}
+
+.export-modal-backdrop.open {
+  display: flex;
+}
+
+.export-modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.export-modal img {
+  width: 128px;
+  height: 128px;
+  image-rendering: pixelated;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 50% / 16px 16px;
+  -webkit-touch-callout: default;
+  user-select: auto;
+}
+
+@media (max-width: 960px) {
+  .app-shell {
+    grid-template-rows: auto 1fr 54px;
+    height: 100dvh;
+  }
+
+  .topbar {
+    padding: 8px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .brand span {
+    font-size: 13.5px;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+  }
+
+  .topbar-actions .btn,
+  .topbar-actions .select-input {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .workspace {
+    display: block;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .center-stage,
+  .sidebar-left,
+  .sidebar-right {
+    display: none;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .workspace[data-mob-tab="canvas"] .center-stage {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .workspace[data-mob-tab="tools"] .sidebar-left,
+  .workspace[data-mob-tab="3d"] .sidebar-right {
+    display: flex;
+  }
+
+  .stage-toolbar {
+    padding: 6px 8px;
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .mobile-quickbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    background: var(--panel-alt);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .mobile-quickbar .btn {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+
+  .canvas-viewport {
+    padding: 10px;
+  }
+
+  .preview-box {
+    height: 52dvh;
+  }
+
+  .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    height: 54px;
+  }
+
+  .mob-tab-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .mob-tab-btn.active {
+    color: var(--accent);
+    background: var(--panel-alt);
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">MC</div>
+        <span>我的世界 像素皮肤绘制工坊</span>
+      </div>
+
+      <div class="topbar-actions">
+        <select id="modelSelect" class="select-input" title="手臂模型宽度">
+          <option value="classic">经典宽臂 (Steve 4px)</option>
+          <option value="slim">纤细窄臂 (Alex 3px)</option>
+        </select>
+
+        <select id="presetSelect" class="select-input" title="选择基础皮肤模板">
+          <option value="steve">模板：经典史蒂夫</option>
+          <option value="alex">模板：清新艾莉克斯</option>
+          <option value="mannequin">模板：素体人台底胚 (推荐自绘)</option>
+          <option value="blank">模板：纯白空白画布</option>
+        </select>
+        <button id="btnApplyPreset" class="btn" title="载入所选模板">载入模板</button>
+
+        <button id="btnUndo" class="btn" title="撤销 (Ctrl+Z)">↶ 撤销</button>
+        <button id="btnRedo" class="btn" title="重做 (Ctrl+Y)">↷ 重做</button>
+
+        <input id="fileImport" type="file" accept="image/png" style="display:none" />
+        <button id="btnImport" class="btn" title="导入本地 64×64 或 64×32 PNG 皮肤（支持直接拖拽文件到窗口）">导入 PNG</button>
+        <button id="btnExport" class="btn btn-success" title="下载标准 64×64 PNG 皮肤，可直接导入 PCL2 启动器">⬇ 导出皮肤 PNG</button>
+        <button id="btnTheme" class="btn" title="切换深色/浅色界面">☀/☾</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Studio Workspace -->
+    <div id="workspaceRoot" class="workspace" data-mob-tab="canvas">
+      <!-- Left Sidebar: Drawing Tools & Color Palette -->
+      <aside class="sidebar-left">
+        <div class="section-card">
+          <div class="section-title">
+            <span>像素绘图工具</span>
+            <span>按住 Alt 快捷吸色</span>
+          </div>
+          <div class="tool-grid">
+            <button class="btn tool-btn active" data-tool="pencil" title="快捷键 B">✏ 画笔 (B)</button>
+            <button class="btn tool-btn" data-tool="eraser" title="快捷键 E">⌫ 橡皮擦 (E)</button>
+            <button class="btn tool-btn" data-tool="bucket" title="快捷键 G">🪣 油漆桶 (G)</button>
+            <button class="btn tool-btn" data-tool="eyedropper" title="快捷键 I 或右键">🧪 吸管 (I)</button>
+            <button class="btn tool-btn" data-tool="lighten" title="快捷键 L">☀ 提亮高光 (L)</button>
+            <button class="btn tool-btn" data-tool="darken" title="快捷键 D">☾ 加深阴影 (D)</button>
+            <button class="btn tool-btn" data-tool="line" title="快捷键 U">╱ 直线 (U)</button>
+            <button class="btn tool-btn" data-tool="rect" title="快捷键 R">▭ 矩形框 (R)</button>
+            <button class="btn tool-btn" data-tool="pan" title="手机上拖动平移画布，防止误涂">🖐 拖动画布</button>
+          </div>
+
+          <div class="section-title" style="margin-top:4px"><span>笔刷粗细</span></div>
+          <div class="size-row">
+            <button class="btn active" data-size="1">1 像素</button>
+            <button class="btn" data-size="2">2 像素</button>
+            <button class="btn" data-size="3">3 像素</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>辅助绘制开关</span></div>
+          <label class="toggle-row">
+            <span>左右镜像对称绘制</span>
+            <input id="chkMirror" type="checkbox" checked />
+          </label>
+          <label class="toggle-row" title="开启后画笔和油漆桶会自动带细微明暗随机纹理，画头发和衣服更有立体质感">
+            <span>像素质感噪点画笔</span>
+            <input id="chkNoise" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>显示像素网格线</span>
+            <input id="chkGrid" type="checkbox" checked />
+          </label>
+          <label class="toggle-row" title="绘制外层立体装饰时，半透明透视内层底图方便对准五官和衣领">
+            <span>外层透视内层底图</span>
+            <input id="chkOnion" type="checkbox" checked />
+          </label>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title"><span>当前颜色与调色板</span></div>
+          <div class="color-header">
+            <input id="colorInput" type="color" value="#3b82f6" class="color-swatch-main" title="点击打开调色盘" />
+            <input id="hexInput" type="text" value="#3b82f6" maxlength="7" class="hex-input" />
+          </div>
+          <div class="section-title" style="margin-top:2px"><span>最近使用</span></div>
+          <div id="recentGrid" class="palette-grid"></div>
+          <div class="section-title" style="margin-top:4px"><span>肤色 · 发色 · 服装色卡</span></div>
+          <div id="paletteGrid" class="palette-grid"></div>
+        </div>
+      </aside>
+
+      <!-- Center Stage: 2D Pixel Editor -->
+      <main class="center-stage">
+        <div class="stage-toolbar">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
+            <button class="btn active" data-view="part">部位展开精绘 (推荐)</button>
+            <button class="btn" data-view="full">64×64 全局 UV 贴图</button>
+          </div>
+
+          <div id="partTabsWrap" class="part-tabs">
+            <button class="btn active" data-part="head">头部</button>
+            <button class="btn" data-part="body">身体</button>
+            <button class="btn" data-part="rightArm">右手</button>
+            <button class="btn" data-part="leftArm">左手</button>
+            <button class="btn" data-part="rightLeg">右腿</button>
+            <button class="btn" data-part="leftLeg">左腿</button>
+          </div>
+
+          <div id="layerTabsWrap" class="part-tabs">
+            <button class="btn active" data-layer="inner">内层本体</button>
+            <button class="btn" data-layer="outer">外层立体层 (帽子/外套)</button>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:6px; font-size:12px">
+            <span>缩放</span>
+            <input id="zoomSlider" type="range" min="5" max="32" value="22" style="width:84px" />
+            <span id="zoomLabel" style="min-width:28px">22x</span>
+          </div>
+        </div>
+
+        <!-- Mobile Quick Tool & Color Bar (shown automatically on phones) -->
+        <div class="mobile-quickbar">
+          <input id="mobColorInput" type="color" value="#3b82f6" style="width:30px;height:30px;border:1px solid var(--border);border-radius:6px;padding:0;background:none;flex-shrink:0" />
+          <button class="btn active" data-tool="pencil">✏ 画笔</button>
+          <button class="btn" data-tool="eraser">⌫ 橡皮</button>
+          <button class="btn" data-tool="bucket">🪣 填充</button>
+          <button class="btn" data-tool="eyedropper">🧪 吸色</button>
+          <button class="btn" data-tool="pan">🖐 拖动</button>
+        </div>
+
+        <div id="canvasViewport" class="canvas-viewport">
+          <div class="pixel-canvas-wrap">
+            <canvas id="canvas2d" class="pixel-art"></canvas>
+          </div>
+        </div>
+
+        <footer class="statusbar">
+          <span id="statusPart">将鼠标移到画布或 3D 角色上开始逐像素绘制</span>
+          <span id="statusCoord">坐标: (-, -)</span>
+        </footer>
+      </main>
+
+      <!-- Right Sidebar: Interactive 3D Character Preview & Direct 3D Painting -->
+      <aside class="sidebar-right">
+        <div class="section-card">
+          <div class="section-title">
+            <span>3D 实时角色预览 (支持直接在模型上画)</span>
+            <button id="btnResetCam" class="btn vis-pill">重置视角</button>
+          </div>
+
+          <div class="preview-box">
+            <canvas id="preview3d"></canvas>
+            <div class="preview-hint">
+              <span>左键点角色：直接涂像素</span>
+              <span>右键/空白拖动：旋转 · 滚轮缩放</span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:6px; justify-content:space-between; align-items:center; margin-top:2px">
+            <div style="display:flex; gap:4px">
+              <button class="btn vis-pill active" data-mode3d="paint">3D左键画像素</button>
+              <button class="btn vis-pill" data-mode3d="orbit">3D左键仅旋转</button>
+            </div>
+            <select id="poseSelect" class="select-input" style="padding:4px 8px; font-size:12px">
+              <option value="walk">动作：行走摆臂</option>
+              <option value="idle">动作：待机呼吸</option>
+              <option value="stand">动作：立正静止</option>
+              <option value="tpose">动作：展开双臂 (画腋下)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">
+            <span>部位显示 / 隐藏开关</span>
+            <span>方便绘制遮挡处</span>
+          </div>
+          <div id="partVisContainer" class="part-vis-table"></div>
+        </div>
+
+        <div class="section-card" style="font-size:12px; color:var(--muted); line-height:1.55">
+          <div class="section-title"><span>如何装进 PCL2 启动器？</span></div>
+          <div>
+            1. 画好后点击右上角 <b>导出皮肤 PNG</b>；<br/>
+            2. 打开 <b>PCL2</b>，鼠标移到左侧你的角色头像上，点击下方第一个 <b>衣服图标（皮肤与披风）→ 修改皮肤</b>，选中刚导出的 PNG 文件即可立即穿上！
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-nav">
+      <button class="mob-tab-btn active" data-mobtab="canvas">🎨 像素画板</button>
+      <button class="mob-tab-btn" data-mobtab="3d">🧍 3D预览与点涂</button>
+      <button class="mob-tab-btn" data-mobtab="tools">🧰 调色与工具箱</button>
+    </nav>
+  </div>
+
+  <!-- Export / Mobile Long-Press Save Modal -->
+  <div id="exportModal" class="export-modal-backdrop">
+    <div class="export-modal">
+      <div style="font-weight:700;font-size:15px">皮肤已生成 (64×64 PNG)</div>
+      <img id="exportModalImg" alt="64x64 Minecraft Skin" />
+      <div style="font-size:12px;color:var(--muted);line-height:1.5">
+        电脑浏览器已自动触发下载；<br/>
+        <b>手机端（或微信内）可长按上方皮肤图片 → 选择“保存图片/下载图片”</b>，即可得到无损 64×64 皮肤文件！
+      </div>
+      <div style="display:flex;gap:8px;width:100%">
+        <a id="exportDirectLink" class="btn btn-success" style="flex:1;text-decoration:none" download="mc_skin_64x64.png">再次下载 PNG</a>
+        <button id="btnCloseModal" class="btn" style="flex:1">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+// Official Minecraft 64x64 Skin UV Specification, Mirroring, Legacy 64x32 Upgrade & Preset Templates
+(function (global) {
+  "use strict";
+
+  const FACE_NAMES = {
+    top: "顶面",
+    bottom: "底面",
+    right: "右侧",
+    front: "正面",
+    left: "左侧",
+    back: "背面",
+  };
+
+  function makeBoxUV(u0, v0, w, h, d) {
+    return {
+      u0, v0, w, h, d,
+      faces: {
+        top:    { x: u0 + d,         y: v0,     w: w, h: d, label: "顶面" },
+        bottom: { x: u0 + d + w,     y: v0,     w: w, h: d, label: "底面" },
+        right:  { x: u0,             y: v0 + d, w: d, h: h, label: "右侧" },
+        front:  { x: u0 + d,         y: v0 + d, w: w, h: h, label: "正面" },
+        left:   { x: u0 + d + w,     y: v0 + d, w: d, h: h, label: "左侧" },
+        back:   { x: u0 + d + w + d, y: v0 + d, w: w, h: h, label: "背面" },
+      },
+    };
+  }
+
+  function getPartsSpec(slim) {
+    const armW = slim ? 3 : 4;
+    return [
+      {
+        id: "head",
+        name: "头部",
+        w: 8, h: 8, d: 8,
+        inner: makeBoxUV(0, 0, 8, 8, 8),
+        outer: makeBoxUV(32, 0, 8, 8, 8),
+        outerName: "头饰外层",
+      },
+      {
+        id: "body",
+        name: "身体",
+        w: 8, h: 12, d: 4,
+        inner: makeBoxUV(16, 16, 8, 12, 4),
+        outer: makeBoxUV(16, 32, 8, 12, 4),
+        outerName: "外套外层",
+      },
+      {
+        id: "rightArm",
+        name: "右手臂",
+        w: armW, h: 12, d: 4,
+        inner: makeBoxUV(40, 16, armW, 12, 4),
+        outer: makeBoxUV(40, 32, armW, 12, 4),
+        outerName: "右袖外层",
+      },
+      {
+        id: "leftArm",
+        name: "左手臂",
+        w: armW, h: 12, d: 4,
+        inner: makeBoxUV(32, 48, armW, 12, 4),
+        outer: makeBoxUV(48, 48, armW, 12, 4),
+        outerName: "左袖外层",
+      },
+      {
+        id: "rightLeg",
+        name: "右腿",
+        w: 4, h: 12, d: 4,
+        inner: makeBoxUV(0, 16, 4, 12, 4),
+        outer: makeBoxUV(0, 32, 4, 12, 4),
+        outerName: "右裤腿外层",
+      },
+      {
+        id: "leftLeg",
+        name: "左腿",
+        w: 4, h: 12, d: 4,
+        inner: makeBoxUV(16, 48, 4, 12, 4),
+        outer: makeBoxUV(0, 48, 4, 12, 4),
+        outerName: "左裤腿外层",
+      },
+    ];
+  }
+
+  function hitTestUV(px, py, slim) {
+    if (px < 0 || px >= 64 || py < 0 || py >= 64) return null;
+    const parts = getPartsSpec(slim);
+    for (const part of parts) {
+      for (const layer of ["inner", "outer"]) {
+        const box = part[layer];
+        for (const [faceKey, rect] of Object.entries(box.faces)) {
+          if (px >= rect.x && px < rect.x + rect.w && py >= rect.y && py < rect.y + rect.h) {
+            return {
+              partId: part.id,
+              partName: part.name,
+              layer,
+              layerName: layer === "inner" ? "内层本体" : part.outerName,
+              faceKey,
+              faceName: FACE_NAMES[faceKey],
+              rect,
+              localX: px - rect.x,
+              localY: py - rect.y,
+            };
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function getMirrorPixel(px, py, slim) {
+    const info = hitTestUV(px, py, slim);
+    if (!info) return null;
+    const parts = getPartsSpec(slim);
+    const partMap = Object.fromEntries(parts.map((p) => [p.id, p]));
+
+    let targetPartId = info.partId;
+    if (info.partId === "rightArm") targetPartId = "leftArm";
+    else if (info.partId === "leftArm") targetPartId = "rightArm";
+    else if (info.partId === "rightLeg") targetPartId = "leftLeg";
+    else if (info.partId === "leftLeg") targetPartId = "rightLeg";
+
+    let targetFaceKey = info.faceKey;
+    if (info.faceKey === "right") targetFaceKey = "left";
+    else if (info.faceKey === "left") targetFaceKey = "right";
+
+    const targetBox = partMap[targetPartId][info.layer];
+    const targetRect = targetBox.faces[targetFaceKey];
+    const mirroredLocalX = targetRect.w - 1 - info.localX;
+    const mx = targetRect.x + mirroredLocalX;
+    const my = targetRect.y + info.localY;
+    if (mx === px && my === py) return null;
+    return { x: mx, y: my };
+  }
+
+  function fillRectData(data, x, y, w, h, rgba, noiseAmt) {
+    for (let dy = 0; dy < h; dy++) {
+      for (let dx = 0; dx < w; dx++) {
+        const px = x + dx;
+        const py = y + dy;
+        if (px < 0 || px >= 64 || py < 0 || py >= 64) continue;
+        const idx = (py * 64 + px) * 4;
+        let n = 0;
+        if (noiseAmt) {
+          const hsh = Math.sin(px * 12.9898 + py * 78.233) * 43758.5453;
+          n = Math.round(((hsh - Math.floor(hsh)) - 0.5) * 2 * noiseAmt);
+        }
+        data[idx]     = Math.max(0, Math.min(255, rgba[0] + n));
+        data[idx + 1] = Math.max(0, Math.min(255, rgba[1] + n));
+        data[idx + 2] = Math.max(0, Math.min(255, rgba[2] + n));
+        data[idx + 3] = rgba[3];
+      }
+    }
+  }
+
+  function setPx(data, x, y, rgba) {
+    if (x < 0 || x >= 64 || y < 0 || y >= 64) return;
+    const idx = (y * 64 + x) * 4;
+    data[idx] = rgba[0];
+    data[idx + 1] = rgba[1];
+    data[idx + 2] = rgba[2];
+    data[idx + 3] = rgba[3];
+  }
+
+  function fillBoxFaces(data, box, rgba, noiseAmt) {
+    for (const r of Object.values(box.faces)) {
+      fillRectData(data, r.x, r.y, r.w, r.h, rgba, noiseAmt || 0);
+    }
+  }
+
+  function createPreset(type, slim) {
+    const data = new Uint8ClampedArray(64 * 64 * 4);
+    const parts = Object.fromEntries(getPartsSpec(slim).map((p) => [p.id, p]));
+    const armW = slim ? 3 : 4;
+
+    if (type === "blank") {
+      for (const p of Object.values(parts)) {
+        fillBoxFaces(data, p.inner, [238, 240, 245, 255], 0);
+      }
+      return data;
+    }
+
+    if (type === "mannequin") {
+      const skin = [243, 206, 178, 255];
+      for (const p of Object.values(parts)) {
+        fillBoxFaces(data, p.inner, skin, 4);
+      }
+      setPx(data, 9, 12, [255, 255, 255, 255]);
+      setPx(data, 10, 12, [75, 95, 140, 255]);
+      setPx(data, 13, 12, [75, 95, 140, 255]);
+      setPx(data, 14, 12, [255, 255, 255, 255]);
+      fillRectData(data, 11, 14, 2, 1, [215, 160, 138, 255], 0);
+      return data;
+    }
+
+    if (type === "alex") {
+      const skin = [246, 207, 178, 255];
+      const hair = [219, 132, 58, 255];
+      const hairDark = [190, 106, 40, 255];
+      const shirt = [115, 161, 72, 255];
+      const belt = [94, 65, 42, 255];
+      const pants = [108, 84, 66, 255];
+      const boots = [72, 68, 66, 255];
+
+      fillBoxFaces(data, parts.head.inner, skin, 4);
+      fillRectData(data, 8, 0, 8, 8, hair, 7);
+      fillRectData(data, 0, 8, 8, 5, hair, 7);
+      fillRectData(data, 16, 8, 8, 5, hair, 7);
+      fillRectData(data, 24, 8, 8, 7, hair, 7);
+      fillRectData(data, 8, 8, 8, 2, hair, 6);
+      fillRectData(data, 8, 10, 3, 1, hair, 4);
+      fillRectData(data, 8, 11, 2, 1, hairDark, 0);
+      fillRectData(data, 40, 8, 3, 3, hair, 5);
+      fillRectData(data, 43, 13, 3, 3, hair, 5);
+      fillRectData(data, 21, 32, 3, 5, hair, 5);
+
+      setPx(data, 9, 12, [255, 255, 255, 255]);
+      setPx(data, 10, 12, [58, 118, 68, 255]);
+      setPx(data, 13, 12, [58, 118, 68, 255]);
+      setPx(data, 14, 12, [255, 255, 255, 255]);
+      fillRectData(data, 11, 14, 2, 1, [224, 149, 133, 255], 0);
+
+      fillBoxFaces(data, parts.body.inner, shirt, 6);
+      fillRectData(data, 20, 20, 2, 2, skin, 2);
+      fillRectData(data, 16, 29, 24, 2, belt, 4);
+      setPx(data, 24, 29, [216, 192, 120, 255]);
+
+      for (const arm of [parts.rightArm.inner, parts.leftArm.inner]) {
+        fillBoxFaces(data, arm, skin, 4);
+        for (const f of ["front", "back", "left", "right"]) {
+          const r = arm.faces[f];
+          fillRectData(data, r.x, r.y, r.w, 4, shirt, 5);
+        }
+        const topR = arm.faces.top;
+        fillRectData(data, topR.x, topR.y, topR.w, topR.h, shirt, 5);
+      }
+
+      for (const leg of [parts.rightLeg.inner, parts.leftLeg.inner]) {
+        fillBoxFaces(data, leg, pants, 5);
+        for (const f of ["front", "back", "left", "right"]) {
+          const r = leg.faces[f];
+          fillRectData(data, r.x, r.y + 8, r.w, 4, boots, 4);
+        }
+        const botR = leg.faces.bottom;
+        fillRectData(data, botR.x, botR.y, botR.w, botR.h, boots, 4);
+      }
+      return data;
+    }
+
+    // Steve-inspired Default Skin
+    const skin = [188, 140, 108, 255];
+    const hair = [58, 38, 24, 255];
+    const shirt = [0, 168, 178, 255];
+    const pants = [56, 66, 152, 255];
+    const shoes = [98, 102, 108, 255];
+
+    fillBoxFaces(data, parts.head.inner, skin, 5);
+    fillRectData(data, 8, 0, 8, 8, hair, 7);
+    fillRectData(data, 0, 8, 8, 3, hair, 7);
+    fillRectData(data, 0, 11, 5, 2, hair, 6);
+    fillRectData(data, 16, 8, 8, 3, hair, 7);
+    fillRectData(data, 19, 11, 5, 2, hair, 6);
+    fillRectData(data, 24, 8, 8, 6, hair, 7);
+    fillRectData(data, 8, 8, 8, 2, hair, 7);
+    setPx(data, 8, 10, hair);
+    setPx(data, 15, 10, hair);
+    fillRectData(data, 40, 8, 8, 2, hair, 8);
+    setPx(data, 41, 10, hair);
+    setPx(data, 46, 10, hair);
+
+    setPx(data, 9, 12, [255, 255, 255, 255]);
+    setPx(data, 10, 12, [74, 58, 158, 255]);
+    setPx(data, 13, 12, [74, 58, 158, 255]);
+    setPx(data, 14, 12, [255, 255, 255, 255]);
+    fillRectData(data, 11, 13, 2, 1, [154, 105, 78, 255], 0);
+    fillRectData(data, 10, 14, 4, 1, [118, 72, 48, 255], 0);
+
+    fillBoxFaces(data, parts.body.inner, shirt, 7);
+    fillRectData(data, 22, 20, 4, 1, skin, 3);
+    fillRectData(data, 23, 21, 2, 1, skin, 3);
+    fillRectData(data, 20, 46, 5, 2, shirt, 6);
+
+    for (const [arm, outerArm] of [
+      [parts.rightArm.inner, parts.rightArm.outer],
+      [parts.leftArm.inner, parts.leftArm.outer],
+    ]) {
+      fillBoxFaces(data, arm, skin, 5);
+      for (const f of ["front", "back", "left", "right"]) {
+        const r = arm.faces[f];
+        fillRectData(data, r.x, r.y, armW, 4, shirt, 6);
+      }
+      const topR = arm.faces.top;
+      fillRectData(data, topR.x, topR.y, topR.w, topR.h, shirt, 6);
+      for (const f of ["front", "back", "left", "right"]) {
+        const r = outerArm.faces[f];
+        fillRectData(data, r.x, r.y + 3, r.w, 1, [0, 142, 154, 255], 4);
+      }
+    }
+
+    for (const leg of [parts.rightLeg.inner, parts.leftLeg.inner]) {
+      fillBoxFaces(data, leg, pants, 6);
+      for (const f of ["front", "back", "left", "right"]) {
+        const r = leg.faces[f];
+        fillRectData(data, r.x, r.y + 10, 4, 2, shoes, 4);
+      }
+      const botR = leg.faces.bottom;
+      fillRectData(data, botR.x, botR.y, botR.w, botR.h, shoes, 4);
+    }
+    return data;
+  }
+
+  function upgradeLegacy64x32(ctx64) {
+    const img = ctx64.getImageData(0, 0, 64, 64);
+    const d = img.data;
+
+    function copyMirroredBlock(srcX, srcY, dstX, dstY, w, h, flipX) {
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const sx = srcX + (flipX ? (w - 1 - x) : x);
+          const sy = srcY + y;
+          const si = (sy * 64 + sx) * 4;
+          const di = ((dstY + y) * 64 + (dstX + x)) * 4;
+          d[di] = d[si];
+          d[di + 1] = d[si + 1];
+          d[di + 2] = d[si + 2];
+          d[di + 3] = d[si + 3];
+        }
+      }
+    }
+
+    function mirrorLimb(srcU, srcV, dstU, dstV) {
+      copyMirroredBlock(srcU + 4, srcV, dstU + 4, dstV, 4, 4, true);
+      copyMirroredBlock(srcU + 8, srcV, dstU + 8, dstV, 4, 4, true);
+      copyMirroredBlock(srcU + 0,  srcV + 4, dstU + 8,  dstV + 4, 4, 12, true);
+      copyMirroredBlock(srcU + 4,  srcV + 4, dstU + 4,  dstV + 4, 4, 12, true);
+      copyMirroredBlock(srcU + 8,  srcV + 4, dstU + 0,  dstV + 4, 4, 12, true);
+      copyMirroredBlock(srcU + 12, srcV + 4, dstU + 12, dstV + 4, 4, 12, true);
+    }
+
+    for (let i = 32 * 64 * 4; i < 64 * 64 * 4; i++) d[i] = 0;
+    mirrorLimb(0, 16, 16, 48);
+    mirrorLimb(40, 16, 32, 48);
+    ctx64.putImageData(img, 0, 0);
+  }
+
+  global.MCSkinUV = {
+    FACE_NAMES,
+    makeBoxUV,
+    getPartsSpec,
+    hitTestUV,
+    getMirrorPixel,
+    createPreset,
+    upgradeLegacy64x32,
+  };
+})(window);
+
+</script>
+  <script>
+// Zero-Dependency WebGL1 3D Minecraft Character Renderer + Analytical 3D Pixel Raycaster
+(function (global) {
+  "use strict";
+
+  // 4x4 Column-Major Matrix Helpers
+  function mat4Identity() {
+    const m = new Float32Array(16);
+    m[0] = m[5] = m[10] = m[15] = 1;
+    return m;
+  }
+
+  function mat4Mul(a, b) {
+    const out = new Float32Array(16);
+    for (let c = 0; c < 4; c++) {
+      for (let r = 0; r < 4; r++) {
+        out[c * 4 + r] =
+          a[0 * 4 + r] * b[c * 4 + 0] +
+          a[1 * 4 + r] * b[c * 4 + 1] +
+          a[2 * 4 + r] * b[c * 4 + 2] +
+          a[3 * 4 + r] * b[c * 4 + 3];
+      }
+    }
+    return out;
+  }
+
+  function mat4Perspective(fovyRad, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovyRad / 2);
+    const nf = 1 / (near - far);
+    const out = new Float32Array(16);
+    out[0] = f / aspect;
+    out[5] = f;
+    out[10] = (far + near) * nf;
+    out[11] = -1;
+    out[14] = 2 * far * near * nf;
+    return out;
+  }
+
+  function mat4LookAt(eye, center, up) {
+    let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+    let len = Math.hypot(zx, zy, zz) || 1;
+    zx /= len; zy /= len; zz /= len;
+
+    let xx = up[1] * zz - up[2] * zy;
+    let xy = up[2] * zx - up[0] * zz;
+    let xz = up[0] * zy - up[1] * zx;
+    len = Math.hypot(xx, xy, xz) || 1;
+    xx /= len; xy /= len; xz /= len;
+
+    const yx = zy * xz - zz * xy;
+    const yy = zz * xx - zx * xz;
+    const yz = zx * xy - zy * xx;
+
+    const out = new Float32Array(16);
+    out[0] = xx; out[1] = yx; out[2] = zx; out[3] = 0;
+    out[4] = xy; out[5] = yy; out[6] = zy; out[7] = 0;
+    out[8] = xz; out[9] = yz; out[10] = zz; out[11] = 0;
+    out[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+    out[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+    out[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]);
+    out[15] = 1;
+    return out;
+  }
+
+  function mat4Translate(tx, ty, tz) {
+    const m = mat4Identity();
+    m[12] = tx; m[13] = ty; m[14] = tz;
+    return m;
+  }
+
+  function mat4RotX(rad) {
+    const m = mat4Identity();
+    const c = Math.cos(rad), s = Math.sin(rad);
+    m[5] = c; m[6] = s; m[9] = -s; m[10] = c;
+    return m;
+  }
+
+  function mat4RotY(rad) {
+    const m = mat4Identity();
+    const c = Math.cos(rad), s = Math.sin(rad);
+    m[0] = c; m[2] = -s; m[8] = s; m[10] = c;
+    return m;
+  }
+
+  function mat4RotZ(rad) {
+    const m = mat4Identity();
+    const c = Math.cos(rad), s = Math.sin(rad);
+    m[0] = c; m[1] = s; m[4] = -s; m[5] = c;
+    return m;
+  }
+
+  // Invert 4x4 matrix for exact camera ray unprojection
+  function mat4Invert(m) {
+    const inv = new Float32Array(16);
+    inv[0] = m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
+    inv[4] = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
+    inv[8] = m[4]*m[9]*m[15] - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
+    inv[12] = -m[4]*m[9]*m[14] + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
+    inv[1] = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
+    inv[5] = m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
+    inv[9] = -m[0]*m[9]*m[15] + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
+    inv[13] = m[0]*m[9]*m[14] - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
+    inv[2] = m[1]*m[6]*m[15] - m[1]*m[7]*m[14] - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7] - m[13]*m[3]*m[6];
+    inv[6] = -m[0]*m[6]*m[15] + m[0]*m[7]*m[14] + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7] + m[12]*m[3]*m[6];
+    inv[10] = m[0]*m[5]*m[15] - m[0]*m[7]*m[13] - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7] - m[12]*m[3]*m[5];
+    inv[14] = -m[0]*m[5]*m[14] + m[0]*m[6]*m[13] + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6] + m[12]*m[2]*m[5];
+    inv[3] = -m[1]*m[6]*m[11] + m[1]*m[7]*m[10] + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7] + m[9]*m[3]*m[6];
+    inv[7] = m[0]*m[6]*m[11] - m[0]*m[7]*m[10] - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7] - m[8]*m[3]*m[6];
+    inv[11] = -m[0]*m[5]*m[11] + m[0]*m[7]*m[9] + m[4]*m[1]*m[11] - m[4]*m[3]*m[9] - m[8]*m[1]*m[7] + m[8]*m[3]*m[5];
+    inv[15] = m[0]*m[5]*m[10] - m[0]*m[6]*m[9] - m[4]*m[1]*m[10] + m[4]*m[2]*m[9] + m[8]*m[1]*m[6] - m[8]*m[2]*m[5];
+    let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+    if (!det) return mat4Identity();
+    det = 1.0 / det;
+    for (let i = 0; i < 16; i++) inv[i] *= det;
+    return inv;
+  }
+
+  function unprojectPoint(invVP, ndcX, ndcY, ndcZ) {
+    const x = invVP[0]*ndcX + invVP[4]*ndcY + invVP[8]*ndcZ + invVP[12];
+    const y = invVP[1]*ndcX + invVP[5]*ndcY + invVP[9]*ndcZ + invVP[13];
+    const z = invVP[2]*ndcX + invVP[6]*ndcY + invVP[10]*ndcZ + invVP[14];
+    const w = invVP[3]*ndcX + invVP[7]*ndcY + invVP[11]*ndcZ + invVP[15] || 1;
+    return [x / w, y / w, z / w];
+  }
+
+  function buildCuboidVertices(bounds, boxUV) {
+    const [x0, x1, y0, y1, z0, z1] = bounds;
+    const S = 64.0;
+    const f = boxUV.faces;
+    // Slight inward epsilon avoided? No, gl.NEAREST with exact integer/64 UVs samples exact texel centers!
+    const eps = 0.0001;
+    function uvRect(r) {
+      return [(r.x + eps) / S, (r.y + eps) / S, (r.x + r.w - eps) / S, (r.y + r.h - eps) / S];
+    }
+
+    const verts = [];
+    function pushQuad(p0, p1, p2, p3, n, r) {
+      const [u0, v0, u1, v1] = uvRect(r);
+      // p0: top-left(u0,v0), p1: top-right(u1,v0), p2: bottom-right(u1,v1), p3: bottom-left(u0,v1)
+      // CCW winding when viewed from outside normal: p0 -> p3 -> p2 and p0 -> p2 -> p1
+      verts.push(
+        p0[0], p0[1], p0[2], n[0], n[1], n[2], u0, v0,
+        p3[0], p3[1], p3[2], n[0], n[1], n[2], u0, v1,
+        p2[0], p2[1], p2[2], n[0], n[1], n[2], u1, v1,
+        p0[0], p0[1], p0[2], n[0], n[1], n[2], u0, v0,
+        p2[0], p2[1], p2[2], n[0], n[1], n[2], u1, v1,
+        p1[0], p1[1], p1[2], n[0], n[1], n[2], u1, v0
+      );
+    }
+
+    // Front (+Z)
+    pushQuad([x0, y1, z1], [x1, y1, z1], [x1, y0, z1], [x0, y0, z1], [0, 0, 1], f.front);
+    // Back (-Z)
+    pushQuad([x1, y1, z0], [x0, y1, z0], [x0, y0, z0], [x1, y0, z0], [0, 0, -1], f.back);
+    // Character Right (-X, viewer's left)
+    pushQuad([x0, y1, z0], [x0, y1, z1], [x0, y0, z1], [x0, y0, z0], [-1, 0, 0], f.right);
+    // Character Left (+X, viewer's right)
+    pushQuad([x1, y1, z1], [x1, y1, z0], [x1, y0, z0], [x1, y0, z1], [1, 0, 0], f.left);
+    // Top (+Y)
+    pushQuad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], f.top);
+    // Bottom (-Y)
+    pushQuad([x0, y0, z1], [x1, y0, z1], [x1, y0, z0], [x0, y0, z0], [0, -1, 0], f.bottom);
+
+    return new Float32Array(verts);
+  }
+
+  class SkinRenderer3D {
+    constructor(canvas, skinCanvas) {
+      this.canvas = canvas;
+      this.skinCanvas = skinCanvas;
+      this.slim = false;
+      this.pose = "walk"; // 'walk' | 'idle' | 'stand' | 'tpose'
+      this.yaw = 0.42;
+      this.pitch = 0.18;
+      this.dist = 48;
+      this.hoverPx = [-1, -1];
+      this.showOuterGridWire = false;
+      this.time = 0;
+      this.lastTs = performance.now();
+
+      this.visibility = {
+        head: { inner: true, outer: true },
+        body: { inner: true, outer: true },
+        rightArm: { inner: true, outer: true },
+        leftArm: { inner: true, outer: true },
+        rightLeg: { inner: true, outer: true },
+        leftLeg: { inner: true, outer: true },
+      };
+
+      this.gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+      this.meshes = [];
+      if (this.gl) {
+        this._initGL();
+        this.rebuildMeshes();
+        this.uploadTexture();
+      }
+      this._startLoop();
+    }
+
+    _initGL() {
+      const gl = this.gl;
+      const vsSrc = `
+        attribute vec3 aPos;
+        attribute vec3 aNorm;
+        attribute vec2 aUV;
+        uniform mat4 uMVP;
+        uniform mat4 uModel;
+        varying vec3 vNorm;
+        varying vec2 vUV;
+        void main() {
+          gl_Position = uMVP * vec4(aPos, 1.0);
+          vNorm = mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNorm;
+          vUV = aUV;
+        }
+      `;
+      const fsSrc = `
+        precision mediump float;
+        varying vec3 vNorm;
+        varying vec2 vUV;
+        uniform sampler2D uTex;
+        uniform vec2 uHoverPx;
+        uniform float uGhostAlpha;
+        void main() {
+          vec4 tex = texture2D(uTex, vUV);
+          vec2 px = floor(vUV * 64.0);
+          bool isHover = (abs(px.x - uHoverPx.x) < 0.45 && abs(px.y - uHoverPx.y) < 0.45);
+          if (tex.a < 0.04) {
+            if (isHover && uGhostAlpha > 0.5) {
+              gl_FragColor = vec4(1.0, 0.9, 0.2, 0.65);
+              return;
+            }
+            discard;
+          }
+          vec3 n = normalize(vNorm);
+          if (!gl_FrontFacing) n = -n;
+          float d1 = max(dot(n, normalize(vec3(0.45, 0.8, 0.65))), 0.0);
+          float d2 = max(dot(n, normalize(vec3(-0.5, -0.2, -0.6))), 0.0);
+          float light = 0.58 + 0.36 * d1 + 0.12 * d2;
+          vec3 col = tex.rgb * light;
+          if (isHover) {
+            col = mix(col, vec3(1.0, 0.92, 0.15), 0.55);
+          }
+          gl_FragColor = vec4(col, tex.a);
+        }
+      `;
+
+      function compile(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
+      }
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+      this.prog = prog;
+
+      this.locPos = gl.getAttribLocation(prog, "aPos");
+      this.locNorm = gl.getAttribLocation(prog, "aNorm");
+      this.locUV = gl.getAttribLocation(prog, "aUV");
+      this.locMVP = gl.getUniformLocation(prog, "uMVP");
+      this.locModel = gl.getUniformLocation(prog, "uModel");
+      this.locHoverPx = gl.getUniformLocation(prog, "uHoverPx");
+      this.locGhost = gl.getUniformLocation(prog, "uGhostAlpha");
+
+      this.tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    }
+
+    uploadTexture() {
+      const gl = this.gl;
+      if (!gl) return;
+      gl.bindTexture(gl.TEXTURE_2D, this.tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.skinCanvas);
+    }
+
+    _getRigDefinitions() {
+      const armW = this.slim ? 3 : 4;
+      const armPivotX = this.slim ? 5.5 : 6.0;
+      const halfArm = armW / 2;
+      const parts = Object.fromEntries(window.MCSkinUV.getPartsSpec(this.slim).map((p) => [p.id, p]));
+
+      return [
+        {
+          id: "head",
+          pivot: [0, 8, 0],
+          innerBounds: [-4, 4, 0, 8, -4, 4],
+          outerBounds: [-4.5, 4.5, -0.5, 8.5, -4.5, 4.5],
+          spec: parts.head,
+        },
+        {
+          id: "body",
+          pivot: [0, 8, 0],
+          innerBounds: [-4, 4, -12, 0, -2, 2],
+          outerBounds: [-4.25, 4.25, -12.25, 0.25, -2.25, 2.25],
+          spec: parts.body,
+        },
+        {
+          id: "rightArm",
+          pivot: [-armPivotX, 6, 0],
+          innerBounds: [-halfArm, halfArm, -10, 2, -2, 2],
+          outerBounds: [-halfArm - 0.25, halfArm + 0.25, -10.25, 2.25, -2.25, 2.25],
+          spec: parts.rightArm,
+        },
+        {
+          id: "leftArm",
+          pivot: [armPivotX, 6, 0],
+          innerBounds: [-halfArm, halfArm, -10, 2, -2, 2],
+          outerBounds: [-halfArm - 0.25, halfArm + 0.25, -10.25, 2.25, -2.25, 2.25],
+          spec: parts.leftArm,
+        },
+        {
+          id: "rightLeg",
+          pivot: [-2, -4, 0],
+          innerBounds: [-2, 2, -12, 0, -2, 2],
+          outerBounds: [-2.25, 2.25, -12.25, 0.25, -2.25, 2.25],
+          spec: parts.rightLeg,
+        },
+        {
+          id: "leftLeg",
+          pivot: [2, -4, 0],
+          innerBounds: [-2, 2, -12, 0, -2, 2],
+          outerBounds: [-2.25, 2.25, -12.25, 0.25, -2.25, 2.25],
+          spec: parts.leftLeg,
+        },
+      ];
+    }
+
+    rebuildMeshes() {
+      const gl = this.gl;
+      if (!gl) return;
+      for (const m of this.meshes) {
+        if (m.vbo) gl.deleteBuffer(m.vbo);
+      }
+      this.meshes = [];
+      const rig = this._getRigDefinitions();
+      for (const item of rig) {
+        for (const layer of ["inner", "outer"]) {
+          const bounds = layer === "inner" ? item.innerBounds : item.outerBounds;
+          const boxUV = item.spec[layer];
+          const verts = buildCuboidVertices(bounds, boxUV);
+          const vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+          this.meshes.push({
+            partId: item.id,
+            layer,
+            pivot: item.pivot,
+            bounds,
+            boxUV,
+            vbo,
+            vertexCount: verts.length / 8,
+          });
+        }
+      }
+    }
+
+    _getPartAngles(partId) {
+      const t = this.time;
+      if (this.pose === "stand") return [0, 0, 0];
+      if (this.pose === "tpose") {
+        if (partId === "rightArm") return [0, 0, -0.58];
+        if (partId === "leftArm") return [0, 0, 0.58];
+        if (partId === "rightLeg") return [0, 0, -0.06];
+        if (partId === "leftLeg") return [0, 0, 0.06];
+        return [0, 0, 0];
+      }
+      if (this.pose === "idle") {
+        const breath = Math.sin(t * 2.0) * 0.045;
+        if (partId === "head") return [Math.sin(t * 1.1) * 0.04, Math.sin(t * 0.7) * 0.08, 0];
+        if (partId === "rightArm") return [Math.sin(t * 1.5) * 0.04, 0, -0.05 - Math.abs(breath)];
+        if (partId === "leftArm") return [-Math.sin(t * 1.5) * 0.04, 0, 0.05 + Math.abs(breath)];
+        return [0, 0, 0];
+      }
+      // 'walk'
+      const swing = Math.sin(t * 3.4) * 0.52;
+      if (partId === "head") return [Math.sin(t * 3.4) * 0.03, Math.sin(t * 1.7) * 0.08, 0];
+      if (partId === "rightArm") return [swing, 0, -0.05];
+      if (partId === "leftArm") return [-swing, 0, 0.05];
+      if (partId === "rightLeg") return [-swing * 0.9, 0, 0];
+      if (partId === "leftLeg") return [swing * 0.9, 0, 0];
+      return [0, 0, 0];
+    }
+
+    _getPartRotationMatrix(partId) {
+      const [rx, ry, rz] = this._getPartAngles(partId);
+      return mat4Mul(mat4RotZ(rz), mat4Mul(mat4RotY(ry), mat4RotX(rx)));
+    }
+
+    _getPartModelMatrix(mesh) {
+      const R = this._getPartRotationMatrix(mesh.partId);
+      const T = mat4Translate(mesh.pivot[0], mesh.pivot[1], mesh.pivot[2]);
+      return { model: mat4Mul(T, R), rot: R };
+    }
+
+    _getCameraMatrices() {
+      const w = this.canvas.clientWidth || 300;
+      const h = this.canvas.clientHeight || 330;
+      const dpr = window.devicePixelRatio || 1;
+      const cw = Math.round(w * dpr);
+      const ch = Math.round(h * dpr);
+      if (this.canvas.width !== cw || this.canvas.height !== ch) {
+        this.canvas.width = cw;
+        this.canvas.height = ch;
+      }
+
+      const target = [0, 0.4, 0];
+      const cp = Math.cos(this.pitch);
+      const eye = [
+        target[0] + this.dist * cp * Math.sin(this.yaw),
+        target[1] + this.dist * Math.sin(this.pitch),
+        target[2] + this.dist * cp * Math.cos(this.yaw),
+      ];
+      const P = mat4Perspective((38 * Math.PI) / 180, cw / Math.max(1, ch), 1.0, 220.0);
+      const V = mat4LookAt(eye, target, [0, 1, 0]);
+      const VP = mat4Mul(P, V);
+      return { eye, VP };
+    }
+
+    // Raycast from mouse client coordinates -> exact { px, py, partId, layer, faceKey } on the 3D character!
+    pickPixel(clientX, clientY, targetLayerMode, skinData) {
+      const rect = this.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const ndcX = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ndcY = 1 - ((clientY - rect.top) / rect.height) * 2;
+
+      const { VP } = this._getCameraMatrices();
+      const invVP = mat4Invert(VP);
+      const pNear = unprojectPoint(invVP, ndcX, ndcY, -1);
+      const pFar = unprojectPoint(invVP, ndcX, ndcY, 1);
+      let dx = pFar[0] - pNear[0], dy = pFar[1] - pNear[1], dz = pFar[2] - pNear[2];
+      const dLen = Math.hypot(dx, dy, dz) || 1;
+      dx /= dLen; dy /= dLen; dz /= dLen;
+
+      let bestHit = null;
+      let bestT = Infinity;
+
+      for (const mesh of this.meshes) {
+        if (!this.visibility[mesh.partId]?.[mesh.layer]) continue;
+        if (targetLayerMode === "inner" && mesh.layer === "outer") continue;
+        if (targetLayerMode === "outer" && mesh.layer === "inner") continue;
+
+        const R = this._getPartRotationMatrix(mesh.partId);
+        // Inverse of pure rotation R is R^T
+        const oxw = pNear[0] - mesh.pivot[0];
+        const oyw = pNear[1] - mesh.pivot[1];
+        const ozw = pNear[2] - mesh.pivot[2];
+
+        const ox = R[0] * oxw + R[1] * oyw + R[2] * ozw;
+        const oy = R[4] * oxw + R[5] * oyw + R[6] * ozw;
+        const oz = R[8] * oxw + R[9] * oyw + R[10] * ozw;
+
+        const rdx = R[0] * dx + R[1] * dy + R[2] * dz;
+        const rdy = R[4] * dx + R[5] * dy + R[6] * dz;
+        const rdz = R[8] * dx + R[9] * dy + R[10] * dz;
+
+        const [x0, x1, y0, y1, z0, z1] = mesh.bounds;
+        const f = mesh.boxUV.faces;
+        const planes = [
+          { face: "front",  axis: 2, val: z1, norm: 1,  rect: f.front },
+          { face: "back",   axis: 2, val: z0, norm: -1, rect: f.back },
+          { face: "right",  axis: 0, val: x0, norm: -1, rect: f.right },
+          { face: "left",   axis: 0, val: x1, norm: 1,  rect: f.left },
+          { face: "top",    axis: 1, val: y1, norm: 1,  rect: f.top },
+          { face: "bottom", axis: 1, val: y0, norm: -1, rect: f.bottom },
+        ];
+
+        const oArr = [ox, oy, oz];
+        const dArr = [rdx, rdy, rdz];
+
+        for (const pl of planes) {
+          const da = dArr[pl.axis];
+          if (Math.abs(da) < 1e-6) continue;
+          // Front-facing check for inner solid cubes (and for outer cubes when painting onto transparent outer surfaces!)
+          if (da * pl.norm >= 0 && (mesh.layer === "inner" || targetLayerMode === "outer")) continue;
+
+          const t = (pl.val - oArr[pl.axis]) / da;
+          if (t <= 0.01 || t >= bestT) continue;
+
+          const hx = ox + t * rdx;
+          const hy = oy + t * rdy;
+          const hz = oz + t * rdz;
+          const eps = 1e-4;
+          if (hx < x0 - eps || hx > x1 + eps || hy < y0 - eps || hy > y1 + eps || hz < z0 - eps || hz > z1 + eps) {
+            continue;
+          }
+
+          let uFrac = 0, vFrac = 0;
+          if (pl.face === "front") {
+            uFrac = (hx - x0) / (x1 - x0);
+            vFrac = (y1 - hy) / (y1 - y0);
+          } else if (pl.face === "back") {
+            uFrac = (x1 - hx) / (x1 - x0);
+            vFrac = (y1 - hy) / (y1 - y0);
+          } else if (pl.face === "right") {
+            uFrac = (hz - z0) / (z1 - z0);
+            vFrac = (y1 - hy) / (y1 - y0);
+          } else if (pl.face === "left") {
+            uFrac = (z1 - hz) / (z1 - z0);
+            vFrac = (y1 - hy) / (y1 - y0);
+          } else if (pl.face === "top") {
+            uFrac = (hx - x0) / (x1 - x0);
+            vFrac = (hz - z0) / (z1 - z0);
+          } else if (pl.face === "bottom") {
+            uFrac = (hx - x0) / (x1 - x0);
+            vFrac = (hz - z0) / (z1 - z0);
+          }
+
+          uFrac = Math.max(0, Math.min(0.99999, uFrac));
+          vFrac = Math.max(0, Math.min(0.99999, vFrac));
+          const px = pl.rect.x + Math.floor(uFrac * pl.rect.w);
+          const py = pl.rect.y + Math.floor(vFrac * pl.rect.h);
+
+          // In 'auto' mode, rays pass through empty transparent outer-layer air to hit solid inner pixels!
+          if (targetLayerMode === "auto" && mesh.layer === "outer" && skinData) {
+            const alpha = skinData[(py * 64 + px) * 4 + 3];
+            if (alpha < 10) continue;
+          }
+
+          bestT = t;
+          bestHit = { px, py, partId: mesh.partId, layer: mesh.layer, faceKey: pl.face };
+        }
+      }
+
+      return bestHit;
+    }
+
+    render(ts) {
+      const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+      this.lastTs = ts;
+      this.time += dt;
+
+      const gl = this.gl;
+      if (!gl) return;
+      const { VP } = this._getCameraMatrices();
+
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.useProgram(this.prog);
+      gl.uniform2f(this.locHoverPx, this.hoverPx[0], this.hoverPx[1]);
+
+      const drawMesh = (mesh, ghostHover) => {
+        const { model } = this._getPartModelMatrix(mesh);
+        const mvp = mat4Mul(VP, model);
+        gl.uniformMatrix4fv(this.locMVP, false, mvp);
+        gl.uniformMatrix4fv(this.locModel, false, model);
+        gl.uniform1f(this.locGhost, ghostHover ? 1.0 : 0.0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+        const stride = 8 * 4;
+        gl.enableVertexAttribArray(this.locPos);
+        gl.vertexAttribPointer(this.locPos, 3, gl.FLOAT, false, stride, 0);
+        gl.enableVertexAttribArray(this.locNorm);
+        gl.vertexAttribPointer(this.locNorm, 3, gl.FLOAT, false, stride, 3 * 4);
+        gl.enableVertexAttribArray(this.locUV);
+        gl.vertexAttribPointer(this.locUV, 2, gl.FLOAT, false, stride, 6 * 4);
+        gl.drawArrays(gl.TRIANGLES, 0, mesh.vertexCount);
+      };
+
+      // Pass 1: Solid Inner Layer
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
+      gl.disable(gl.BLEND);
+      for (const m of this.meshes) {
+        if (m.layer === "inner" && this.visibility[m.partId]?.inner) {
+          drawMesh(m, false);
+        }
+      }
+
+      // Pass 2: Transparent 3D Outer Overlay Layer (two-sided so hat brims & cuffs show inside!)
+      gl.disable(gl.CULL_FACE);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      for (const m of this.meshes) {
+        if (m.layer === "outer" && this.visibility[m.partId]?.outer) {
+          drawMesh(m, true);
+        }
+      }
+    }
+
+    _startLoop() {
+      const step = (ts) => {
+        this.render(ts);
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+  }
+
+  global.SkinRenderer3D = SkinRenderer3D;
+})(window);
+
+</script>
+  <script>
+// 2D Pixel Canvas Engine (Part Unfolded Cross-View + Full 64x64 UV Sheet) + Tools + History + IO
+(function (global) {
+  "use strict";
+
+  const CURATED_PALETTE = [
+    // Skin tones
+    "#fce5cd", "#f6cfb2", "#eab691", "#d69a72", "#bc8c6c", "#9a694e", "#734933", "#4d2f20",
+    // Hair & neutrals
+    "#18181b", "#3a2618", "#6b4423", "#b86f32", "#db843a", "#f3d26b", "#e2e8f0", "#ffffff",
+    // Vibrant Minecraft outfits
+    "#ef4444", "#f97316", "#eab308", "#22c55e", "#10b981", "#00a8b2", "#3b82f6", "#6366f1",
+    "#8b5cf6", "#ec4899", "#991b1b", "#166534", "#1e3a8a", "#384298", "#475569", "#334155",
+  ];
+
+  const STORAGE_KEY = "mc_skin_studio_v1_autosave";
+
+  function hexToRgba(hex) {
+    const c = hex.replace("#", "");
+    const n = parseInt(c.length === 3 ? c.split("").map((x) => x + x).join("") : c, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
+  }
+
+  function rgbaToHex(r, g, b) {
+    return "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+  }
+
+  function bresenhamLine(x0, y0, x1, y1) {
+    const pts = [];
+    let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+    let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+    let err = dx + dy;
+    while (true) {
+      pts.push([x0, y0]);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+    return pts;
+  }
+
+  class SkinEditorApp {
+    constructor() {
+      // Backing 64x64 true skin texture canvas
+      this.skinCanvas = document.createElement("canvas");
+      this.skinCanvas.width = 64;
+      this.skinCanvas.height = 64;
+      this.skinCtx = this.skinCanvas.getContext("2d", { willReadFrequently: true });
+
+      // State
+      this.slim = false;
+      this.viewMode = "part"; // 'part' | 'full'
+      this.selectedPart = "head";
+      this.selectedLayer = "inner"; // 'inner' | 'outer'
+      this.onionSkin = true;
+      this.showGrid = true;
+      this.zoomPart = 22;
+      this.zoomFull = 9;
+
+      this.tool = "pencil"; // pencil | eraser | bucket | eyedropper | lighten | darken | line | rect
+      this.brushSize = 1;
+      this.mirrorX = true;
+      this.noiseBrush = false;
+      this.colorHex = "#3b82f6";
+      this.recentColors = ["#3b82f6", "#00a8b2", "#fce5cd", "#3a2618", "#ffffff", "#18181b"];
+      this.paint3DMode = "paint"; // 'paint' | 'orbit'
+
+      this.history = [];
+      this.historyIndex = -1;
+
+      this.isDrawing2D = false;
+      this.lastPx2D = null;
+      this.shapeStartPx = null;
+      this.previewOverlay = null; // Array of [px, py, rgba]
+      this.strokeVisited = new Set();
+      this.hoverPx = null;
+
+      this._bindDOM();
+      this._initPalette();
+      this._loadInitialSkin();
+
+      this.renderer3d = new window.SkinRenderer3D(this.dom.preview3d, this.skinCanvas);
+      this._bind3DEvents();
+      this._renderPartVisibilityTable();
+      this.layoutAndRender2D();
+    }
+
+    _bindDOM() {
+      const $ = (id) => document.getElementById(id);
+      this.dom = {
+        canvas2d: $("canvas2d"),
+        canvasViewport: $("canvasViewport"),
+        preview3d: $("preview3d"),
+        colorInput: $("colorInput"),
+        mobColorInput: $("mobColorInput"),
+        hexInput: $("hexInput"),
+        paletteGrid: $("paletteGrid"),
+        recentGrid: $("recentGrid"),
+        statusCoord: $("statusCoord"),
+        statusPart: $("statusPart"),
+        zoomSlider: $("zoomSlider"),
+        zoomLabel: $("zoomLabel"),
+        partTabsWrap: $("partTabsWrap"),
+        layerTabsWrap: $("layerTabsWrap"),
+        chkMirror: $("chkMirror"),
+        chkNoise: $("chkNoise"),
+        chkGrid: $("chkGrid"),
+        chkOnion: $("chkOnion"),
+        modelSelect: $("modelSelect"),
+        poseSelect: $("poseSelect"),
+        presetSelect: $("presetSelect"),
+        fileImport: $("fileImport"),
+        partVisContainer: $("partVisContainer"),
+        btnUndo: $("btnUndo"),
+        btnRedo: $("btnRedo"),
+      };
+      this.ctx2d = this.dom.canvas2d.getContext("2d");
+
+      // Tool buttons
+      document.querySelectorAll("[data-tool]").forEach((btn) => {
+        btn.addEventListener("click", () => this.setTool(btn.dataset.tool));
+      });
+      document.querySelectorAll("[data-size]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.brushSize = parseInt(btn.dataset.size, 10);
+          document.querySelectorAll("[data-size]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // View mode buttons
+      document.querySelectorAll("[data-view]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.viewMode = btn.dataset.view;
+          document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b === btn));
+          const isPart = this.viewMode === "part";
+          this.dom.partTabsWrap.style.display = isPart ? "flex" : "none";
+          this.dom.layerTabsWrap.style.display = isPart ? "flex" : "none";
+          this.dom.zoomSlider.value = isPart ? this.zoomPart : this.zoomFull;
+          this.dom.zoomLabel.textContent = this.dom.zoomSlider.value + "x";
+          this.layoutAndRender2D();
+        });
+      });
+
+      // Part tabs
+      document.querySelectorAll("[data-part]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.selectedPart = btn.dataset.part;
+          document.querySelectorAll("[data-part]").forEach((b) => b.classList.toggle("active", b === btn));
+          this.layoutAndRender2D();
+        });
+      });
+
+      // Layer tabs ('inner' | 'outer')
+      document.querySelectorAll("[data-layer]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.selectedLayer = btn.dataset.layer;
+          document.querySelectorAll("[data-layer]").forEach((b) => b.classList.toggle("active", b === btn));
+          this.layoutAndRender2D();
+        });
+      });
+
+      // 3D mode toggle ('paint' | 'orbit')
+      document.querySelectorAll("[data-mode3d]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.paint3DMode = btn.dataset.mode3d;
+          document.querySelectorAll("[data-mode3d]").forEach((b) => b.classList.toggle("active", b === btn));
+          this.dom.preview3d.style.cursor = this.paint3DMode === "paint" ? "crosshair" : "grab";
+        });
+      });
+
+      // Checkboxes
+      this.dom.chkMirror.addEventListener("change", (e) => { this.mirrorX = e.target.checked; });
+      this.dom.chkNoise.addEventListener("change", (e) => { this.noiseBrush = e.target.checked; });
+      this.dom.chkGrid.addEventListener("change", (e) => {
+        this.showGrid = e.target.checked;
+        this.render2D();
+      });
+      this.dom.chkOnion.addEventListener("change", (e) => {
+        this.onionSkin = e.target.checked;
+        this.render2D();
+      });
+
+      // Zoom
+      this.dom.zoomSlider.addEventListener("input", (e) => {
+        const v = parseInt(e.target.value, 10);
+        if (this.viewMode === "part") this.zoomPart = v;
+        else this.zoomFull = v;
+        this.dom.zoomLabel.textContent = v + "x";
+        this.layoutAndRender2D();
+      });
+
+      // Color inputs
+      this.dom.colorInput.addEventListener("input", (e) => this.setColor(e.target.value, false));
+      this.dom.colorInput.addEventListener("change", (e) => this.setColor(e.target.value, true));
+      this.dom.mobColorInput?.addEventListener("input", (e) => this.setColor(e.target.value, false));
+      this.dom.mobColorInput?.addEventListener("change", (e) => this.setColor(e.target.value, true));
+
+      // Mobile bottom tab switcher
+      document.querySelectorAll("[data-mobtab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.mobtab;
+          $("workspaceRoot")?.setAttribute("data-mob-tab", tab);
+          document.querySelectorAll("[data-mobtab]").forEach((b) => b.classList.toggle("active", b === btn));
+          if (tab === "canvas") this.layoutAndRender2D();
+        });
+      });
+
+      $("btnCloseModal")?.addEventListener("click", () => {
+        $("exportModal")?.classList.remove("open");
+      });
+      $("exportModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "exportModal") $("exportModal").classList.remove("open");
+      });
+      this.dom.hexInput.addEventListener("change", (e) => {
+        let v = e.target.value.trim();
+        if (!v.startsWith("#")) v = "#" + v;
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) this.setColor(v.toLowerCase(), true);
+        else e.target.value = this.colorHex;
+      });
+
+      // Model & Pose & Presets
+      this.dom.modelSelect.addEventListener("change", (e) => {
+        this.slim = e.target.value === "slim";
+        this.renderer3d.slim = this.slim;
+        this.renderer3d.rebuildMeshes();
+        this.layoutAndRender2D();
+      });
+      this.dom.poseSelect.addEventListener("change", (e) => {
+        this.renderer3d.pose = e.target.value;
+      });
+      $("btnApplyPreset").addEventListener("click", () => {
+        const preset = this.dom.presetSelect.value;
+        this.loadPreset(preset, true);
+      });
+
+      // Undo / Redo / Theme / Reset View
+      this.dom.btnUndo.addEventListener("click", () => this.undo());
+      this.dom.btnRedo.addEventListener("click", () => this.redo());
+      $("btnTheme")?.addEventListener("click", () => {
+        document.body.classList.toggle("light-theme");
+        this.render2D();
+      });
+      $("btnResetCam").addEventListener("click", () => {
+        this.renderer3d.yaw = 0.42;
+        this.renderer3d.pitch = 0.18;
+        this.renderer3d.dist = 48;
+      });
+
+      // Import & Export
+      $("btnImport").addEventListener("click", () => this.dom.fileImport.click());
+      this.dom.fileImport.addEventListener("change", (e) => {
+        if (e.target.files?.[0]) this.importPNGFile(e.target.files[0]);
+        e.target.value = "";
+      });
+      $("btnExport").addEventListener("click", () => this.exportPNG());
+
+      // Drag & drop PNG import anywhere on window
+      window.addEventListener("dragover", (e) => e.preventDefault());
+      window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type === "image/png") this.importPNGFile(file);
+      });
+
+      // 2D Canvas Mouse / Pointer Events
+      const c2d = this.dom.canvas2d;
+      c2d.addEventListener("pointerdown", (e) => this._on2DPointerDown(e));
+      window.addEventListener("pointermove", (e) => this._on2DPointerMove(e));
+      window.addEventListener("pointerup", (e) => this._on2DPointerUp(e));
+      c2d.addEventListener("pointerleave", () => {
+        if (!this.isDrawing2D) {
+          this.hoverPx = null;
+          this.renderer3d.hoverPx = [-1, -1];
+          this.render2D();
+        }
+      });
+      c2d.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      // Wheel zoom on 2D canvas with Ctrl or direct wheel
+      c2d.addEventListener("wheel", (e) => {
+        if (e.ctrlKey) {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 1 : -1;
+          const minZ = 5, maxZ = 32;
+          if (this.viewMode === "part") {
+            this.zoomPart = Math.max(minZ, Math.min(maxZ, this.zoomPart + delta * 2));
+            this.dom.zoomSlider.value = this.zoomPart;
+            this.dom.zoomLabel.textContent = this.zoomPart + "x";
+          } else {
+            this.zoomFull = Math.max(minZ, Math.min(maxZ, this.zoomFull + delta));
+            this.dom.zoomSlider.value = this.zoomFull;
+            this.dom.zoomLabel.textContent = this.zoomFull + "x";
+          }
+          this.layoutAndRender2D();
+        }
+      }, { passive: false });
+
+      // Keyboard shortcuts
+      window.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+          e.preventDefault();
+          if (e.shiftKey) this.redo();
+          else this.undo();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") {
+          e.preventDefault();
+          this.redo();
+          return;
+        }
+        const k = e.key.toLowerCase();
+        if (k === "b") this.setTool("pencil");
+        else if (k === "e") this.setTool("eraser");
+        else if (k === "g") this.setTool("bucket");
+        else if (k === "i") this.setTool("eyedropper");
+        else if (k === "l") this.setTool("lighten");
+        else if (k === "d") this.setTool("darken");
+        else if (k === "u") this.setTool("line");
+        else if (k === "r") this.setTool("rect");
+      });
+
+      window.addEventListener("themechange", () => this.render2D());
+    }
+
+    _bind3DEvents() {
+      const c3d = this.dom.preview3d;
+      let mode = null; // 'orbit' | 'paint3d'
+      let lastX = 0, lastY = 0;
+      let last3DPx = null;
+
+      const getTargetLayerMode = () => {
+        if (this.viewMode === "part") return this.selectedLayer;
+        return "auto";
+      };
+
+      c3d.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      c3d.addEventListener("pointerdown", (e) => {
+        c3d.setPointerCapture(e.pointerId);
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        if (e.button === 2 || e.button === 1 || this.paint3DMode === "orbit") {
+          mode = "orbit";
+          return;
+        }
+
+        const imgData = this.skinCtx.getImageData(0, 0, 64, 64).data;
+        const hit = this.renderer3d.pickPixel(e.clientX, e.clientY, getTargetLayerMode(), imgData);
+        if (!hit) {
+          // Clicked empty space around character -> orbit smoothly!
+          mode = "orbit";
+          return;
+        }
+
+        if (e.altKey || this.tool === "eyedropper") {
+          this._pickColorAt(hit.px, hit.py);
+          return;
+        }
+
+        if (this.tool === "bucket") {
+          this._floodFill(hit.px, hit.py);
+          this._commitStroke();
+          return;
+        }
+
+        mode = "paint3d";
+        this.strokeVisited.clear();
+        last3DPx = [hit.px, hit.py];
+        this._applyBrushPoint(hit.px, hit.py);
+        this.renderer3d.uploadTexture();
+        this.render2D();
+      });
+
+      c3d.addEventListener("pointermove", (e) => {
+        if (mode === "orbit") {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          this.renderer3d.yaw -= dx * 0.011;
+          this.renderer3d.pitch = Math.max(-1.45, Math.min(1.45, this.renderer3d.pitch + dy * 0.011));
+          return;
+        }
+
+        const imgData = this.skinCtx.getImageData(0, 0, 64, 64).data;
+        const hit = this.renderer3d.pickPixel(e.clientX, e.clientY, getTargetLayerMode(), imgData);
+        if (hit) {
+          this.hoverPx = [hit.px, hit.py];
+          this.renderer3d.hoverPx = [hit.px, hit.py];
+          this._updateStatusReadout(hit.px, hit.py);
+          if (mode === "paint3d") {
+            if (last3DPx && (Math.abs(hit.px - last3DPx[0]) + Math.abs(hit.py - last3DPx[1]) <= 4)) {
+              for (const [lx, ly] of bresenhamLine(last3DPx[0], last3DPx[1], hit.px, hit.py)) {
+                this._applyBrushPoint(lx, ly);
+              }
+            } else {
+              this._applyBrushPoint(hit.px, hit.py);
+            }
+            last3DPx = [hit.px, hit.py];
+            this.renderer3d.uploadTexture();
+          }
+          this.render2D();
+        } else {
+          last3DPx = null;
+          if (!this.isDrawing2D) {
+            this.hoverPx = null;
+            this.renderer3d.hoverPx = [-1, -1];
+            this.render2D();
+          }
+        }
+      });
+
+      const end3D = () => {
+        if (mode === "paint3d") {
+          this._commitStroke();
+        }
+        mode = null;
+        last3DPx = null;
+      };
+      c3d.addEventListener("pointerup", end3D);
+      c3d.addEventListener("pointercancel", end3D);
+
+      c3d.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        this.renderer3d.dist = Math.max(22, Math.min(90, this.renderer3d.dist + (e.deltaY > 0 ? 3.2 : -3.2)));
+      }, { passive: false });
+
+      // 2-finger pinch zoom on 3D preview for phones
+      let pinchStartDist3D = 0;
+      let pinchStartCamDist = 48;
+      c3d.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 2) {
+          mode = null;
+          pinchStartDist3D = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStartCamDist = this.renderer3d.dist;
+        }
+      }, { passive: true });
+      c3d.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 2 && pinchStartDist3D > 10) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const scale = pinchStartDist3D / Math.max(10, d);
+          this.renderer3d.dist = Math.max(22, Math.min(90, pinchStartCamDist * scale));
+        }
+      }, { passive: true });
+    }
+
+    _renderPartVisibilityTable() {
+      const wrap = this.dom.partVisContainer;
+      wrap.innerHTML = "";
+      const parts = window.MCSkinUV.getPartsSpec(this.slim);
+      for (const p of parts) {
+        const nameEl = document.createElement("span");
+        nameEl.textContent = p.name;
+        const btnIn = document.createElement("button");
+        btnIn.className = "btn vis-pill active";
+        btnIn.textContent = "内层";
+        btnIn.addEventListener("click", () => {
+          const cur = !this.renderer3d.visibility[p.id].inner;
+          this.renderer3d.visibility[p.id].inner = cur;
+          btnIn.classList.toggle("active", cur);
+        });
+        const btnOut = document.createElement("button");
+        btnOut.className = "btn vis-pill active";
+        btnOut.textContent = "外层";
+        btnOut.addEventListener("click", () => {
+          const cur = !this.renderer3d.visibility[p.id].outer;
+          this.renderer3d.visibility[p.id].outer = cur;
+          btnOut.classList.toggle("active", cur);
+        });
+        wrap.append(nameEl, btnIn, btnOut);
+      }
+    }
+
+    _initPalette() {
+      this.dom.paletteGrid.innerHTML = "";
+      for (const hex of CURATED_PALETTE) {
+        const sw = document.createElement("div");
+        sw.className = "swatch";
+        sw.style.backgroundColor = hex;
+        sw.title = hex;
+        sw.addEventListener("click", () => this.setColor(hex, true));
+        this.dom.paletteGrid.appendChild(sw);
+      }
+      this._renderRecentColors();
+      this.setColor(this.colorHex, false);
+    }
+
+    _renderRecentColors() {
+      this.dom.recentGrid.innerHTML = "";
+      for (const hex of this.recentColors) {
+        const sw = document.createElement("div");
+        sw.className = "swatch";
+        sw.style.backgroundColor = hex;
+        sw.title = hex;
+        sw.addEventListener("click", () => this.setColor(hex, false));
+        this.dom.recentGrid.appendChild(sw);
+      }
+    }
+
+    setColor(hex, recordRecent) {
+      this.colorHex = hex.toLowerCase();
+      this.dom.colorInput.value = this.colorHex;
+      if (this.dom.mobColorInput) this.dom.mobColorInput.value = this.colorHex;
+      this.dom.hexInput.value = this.colorHex;
+      document.querySelectorAll("#paletteGrid .swatch").forEach((el) => {
+        el.classList.toggle("selected", el.title.toLowerCase() === this.colorHex);
+      });
+      if (recordRecent) {
+        this.recentColors = [this.colorHex, ...this.recentColors.filter((c) => c !== this.colorHex)].slice(0, 8);
+        this._renderRecentColors();
+      }
+    }
+
+    setTool(t) {
+      this.tool = t;
+      document.querySelectorAll("[data-tool]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tool === t);
+      });
+    }
+
+    _loadInitialSkin() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const img = new Image();
+          img.onload = () => {
+            this.skinCtx.clearRect(0, 0, 64, 64);
+            this.skinCtx.drawImage(img, 0, 0, 64, 64);
+            this.history = [];
+            this.historyIndex = -1;
+            this._pushHistory();
+            this.renderer3d?.uploadTexture();
+            this.render2D();
+          };
+          img.src = saved;
+          // Seed immediate fallback while async dataURL decodes
+          this.loadPreset("steve", false);
+          return;
+        }
+      } catch (_) {}
+      this.loadPreset("steve", true);
+    }
+
+    loadPreset(type, pushHist) {
+      if (type === "alex" && !this.slim) {
+        this.slim = true;
+        this.dom.modelSelect.value = "slim";
+        if (this.renderer3d) {
+          this.renderer3d.slim = true;
+          this.renderer3d.rebuildMeshes();
+        }
+      } else if (type === "steve" && this.slim) {
+        this.slim = false;
+        this.dom.modelSelect.value = "classic";
+        if (this.renderer3d) {
+          this.renderer3d.slim = false;
+          this.renderer3d.rebuildMeshes();
+        }
+      }
+      const raw = window.MCSkinUV.createPreset(type, this.slim);
+      const imgData = new ImageData(raw, 64, 64);
+      this.skinCtx.putImageData(imgData, 0, 0);
+      if (pushHist) this._pushHistory();
+      if (this.renderer3d) this.renderer3d.uploadTexture();
+      this.layoutAndRender2D();
+    }
+
+    _pushHistory() {
+      const snap = this.skinCtx.getImageData(0, 0, 64, 64);
+      this.history = this.history.slice(0, this.historyIndex + 1);
+      this.history.push(new Uint8ClampedArray(snap.data));
+      if (this.history.length > 60) {
+        this.history.shift();
+      } else {
+        this.historyIndex++;
+      }
+      this._updateUndoRedoUI();
+      try {
+        localStorage.setItem(STORAGE_KEY, this.skinCanvas.toDataURL("image/png"));
+      } catch (_) {}
+    }
+
+    _updateUndoRedoUI() {
+      this.dom.btnUndo.disabled = this.historyIndex <= 0;
+      this.dom.btnRedo.disabled = this.historyIndex >= this.history.length - 1;
+      this.dom.btnUndo.style.opacity = this.dom.btnUndo.disabled ? "0.45" : "1";
+      this.dom.btnRedo.style.opacity = this.dom.btnRedo.disabled ? "0.45" : "1";
+    }
+
+    undo() {
+      if (this.historyIndex <= 0) return;
+      this.historyIndex--;
+      const arr = new Uint8ClampedArray(this.history[this.historyIndex]);
+      this.skinCtx.putImageData(new ImageData(arr, 64, 64), 0, 0);
+      this._updateUndoRedoUI();
+      this.renderer3d.uploadTexture();
+      this.render2D();
+    }
+
+    redo() {
+      if (this.historyIndex >= this.history.length - 1) return;
+      this.historyIndex++;
+      const arr = new Uint8ClampedArray(this.history[this.historyIndex]);
+      this.skinCtx.putImageData(new ImageData(arr, 64, 64), 0, 0);
+      this._updateUndoRedoUI();
+      this.renderer3d.uploadTexture();
+      this.render2D();
+    }
+
+    // Build Part Cross-Unfolded Layout Map: maps 2D grid cells <-> 64x64 UV coordinates
+    _getPartUnfoldedLayout() {
+      const parts = window.MCSkinUV.getPartsSpec(this.slim);
+      const part = parts.find((p) => p.id === this.selectedPart) || parts[0];
+      const box = part[this.selectedLayer];
+      const innerBox = part.inner;
+      const pad = 1; // 1 cell padding around unfolded cross, plus 2 rows for face titles
+      const labelGap = 2;
+      // Unfolded grid width: pad + D + W + D + W + pad (+ 1 cell gap between top/bottom? No, contiguous Minecraft cross with 1-cell visual gap between faces makes labels super clear!)
+      const gap = 1;
+      const colRight = pad;
+      const colFront = colRight + part.d + gap;
+      const colLeft = colFront + part.w + gap;
+      const colBack = colLeft + part.d + gap;
+
+      const rowTop = pad + labelGap;
+      const rowMain = rowTop + part.d + gap + labelGap;
+      const totalCols = colBack + part.w + pad;
+      const totalRows = rowMain + part.h + pad;
+
+      const placements = [
+        { key: "top",    label: "顶面", gx: colFront, gy: rowTop,  uv: box.faces.top,    innerUv: innerBox.faces.top },
+        { key: "bottom", label: "底面", gx: colLeft,  gy: rowTop,  uv: box.faces.bottom, innerUv: innerBox.faces.bottom },
+        { key: "right",  label: "右侧", gx: colRight, gy: rowMain, uv: box.faces.right,  innerUv: innerBox.faces.right },
+        { key: "front",  label: "正面", gx: colFront, gy: rowMain, uv: box.faces.front,  innerUv: innerBox.faces.front },
+        { key: "left",   label: "左侧", gx: colLeft,  gy: rowMain, uv: box.faces.left,   innerUv: innerBox.faces.left },
+        { key: "back",   label: "背面", gx: colBack,  gy: rowMain, uv: box.faces.back,   innerUv: innerBox.faces.back },
+      ];
+
+      return { part, placements, totalCols, totalRows };
+    }
+
+    layoutAndRender2D() {
+      const c = this.dom.canvas2d;
+      if (this.viewMode === "full") {
+        const z = this.zoomFull;
+        c.width = 64 * z;
+        c.height = 64 * z;
+      } else {
+        const layout = this._getPartUnfoldedLayout();
+        const z = this.zoomPart;
+        c.width = layout.totalCols * z;
+        c.height = layout.totalRows * z;
+      }
+      this.render2D();
+    }
+
+    _clientToSkinPixel(clientX, clientY) {
+      const rect = this.dom.canvas2d.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      if (x < 0 || y < 0 || x >= rect.width || y >= rect.height) return null;
+
+      if (this.viewMode === "full") {
+        const px = Math.floor((x / rect.width) * 64);
+        const py = Math.floor((y / rect.height) * 64);
+        if (px < 0 || px >= 64 || py < 0 || py >= 64) return null;
+        return [px, py];
+      } else {
+        const layout = this._getPartUnfoldedLayout();
+        const gx = Math.floor((x / rect.width) * layout.totalCols);
+        const gy = Math.floor((y / rect.height) * layout.totalRows);
+        for (const pl of layout.placements) {
+          if (gx >= pl.gx && gx < pl.gx + pl.uv.w && gy >= pl.gy && gy < pl.gy + pl.uv.h) {
+            return [pl.uv.x + (gx - pl.gx), pl.uv.y + (gy - pl.gy)];
+          }
+        }
+        return null;
+      }
+    }
+
+    render2D() {
+      const ctx = this.ctx2d;
+      const c = this.dom.canvas2d;
+      const cs = getComputedStyle(document.body);
+      const checkerA = cs.getPropertyValue("--checker-a").trim() || "#1e2532";
+      const checkerB = cs.getPropertyValue("--checker-b").trim() || "#161c26";
+      const textMuted = cs.getPropertyValue("--muted").trim() || "#93a1b8";
+      const bgCol = cs.getPropertyValue("--panel").trim() || "#171d27";
+
+      ctx.clearRect(0, 0, c.width, c.height);
+      const skinData = this.skinCtx.getImageData(0, 0, 64, 64).data;
+
+      // Overlay map for live line/rect preview
+      const previewMap = new Map();
+      if (this.previewOverlay) {
+        for (const [px, py, rgba] of this.previewOverlay) {
+          previewMap.set(py * 64 + px, rgba);
+        }
+      }
+
+      if (this.viewMode === "full") {
+        const z = this.zoomFull;
+        // Checkerboard + pixels
+        for (let py = 0; py < 64; py++) {
+          for (let px = 0; px < 64; px++) {
+            ctx.fillStyle = (px + py) % 2 === 0 ? checkerA : checkerB;
+            ctx.fillRect(px * z, py * z, z, z);
+
+            const ov = previewMap.get(py * 64 + px);
+            let r, g, b, a;
+            if (ov) {
+              [r, g, b, a] = ov;
+            } else {
+              const i = (py * 64 + px) * 4;
+              r = skinData[i]; g = skinData[i + 1]; b = skinData[i + 2]; a = skinData[i + 3];
+            }
+            if (a > 0) {
+              ctx.fillStyle = `rgba(${r},${g},${b},${a / 255})`;
+              ctx.fillRect(px * z, py * z, z, z);
+            }
+          }
+        }
+
+        // Pixel grid
+        if (this.showGrid && z >= 6) {
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let i = 0; i <= 64; i++) {
+            ctx.moveTo(i * z + 0.5, 0);
+            ctx.lineTo(i * z + 0.5, 64 * z);
+            ctx.moveTo(0, i * z + 0.5);
+            ctx.lineTo(64 * z, i * z + 0.5);
+          }
+          ctx.stroke();
+        }
+
+        // Region outlines for all body parts
+        const parts = window.MCSkinUV.getPartsSpec(this.slim);
+        for (const p of parts) {
+          for (const layer of ["inner", "outer"]) {
+            ctx.strokeStyle = layer === "inner" ? "rgba(59, 130, 246, 0.65)" : "rgba(250, 204, 21, 0.6)";
+            ctx.lineWidth = 1.2;
+            for (const rect of Object.values(p[layer].faces)) {
+              ctx.strokeRect(rect.x * z + 0.5, rect.y * z + 0.5, rect.w * z - 1, rect.h * z - 1);
+            }
+            const fr = p[layer].faces.front;
+            if (z >= 8) {
+              ctx.fillStyle = layer === "inner" ? "rgba(59, 130, 246, 0.85)" : "rgba(234, 179, 8, 0.9)";
+              ctx.font = `bold ${Math.max(10, Math.min(12, z + 2))}px sans-serif`;
+              ctx.fillText(layer === "inner" ? p.name : p.outerName, fr.x * z + 2, fr.y * z - 3);
+            }
+          }
+        }
+
+        // Hover cursor
+        if (this.hoverPx) {
+          const [hx, hy] = this.hoverPx;
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(hx * z + 1, hy * z + 1, z - 2, z - 2);
+        }
+      } else {
+        // Part Unfolded Cross-View
+        const z = this.zoomPart;
+        const layout = this._getPartUnfoldedLayout();
+        ctx.fillStyle = bgCol;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        for (const pl of layout.placements) {
+          // Face title label
+          ctx.fillStyle = textMuted;
+          ctx.font = "bold 12px 'Microsoft YaHei', sans-serif";
+          ctx.fillText(pl.label, pl.gx * z, pl.gy * z - 6);
+
+          for (let ly = 0; ly < pl.uv.h; ly++) {
+            for (let lx = 0; lx < pl.uv.w; lx++) {
+              const sx = (pl.gx + lx) * z;
+              const sy = (pl.gy + ly) * z;
+              ctx.fillStyle = (lx + ly) % 2 === 0 ? checkerA : checkerB;
+              ctx.fillRect(sx, sy, z, z);
+
+              const px = pl.uv.x + lx;
+              const py = pl.uv.y + ly;
+
+              // Onion-skin inner reference underneath when editing Outer 3D Layer!
+              if (this.selectedLayer === "outer" && this.onionSkin) {
+                const ipx = pl.innerUv.x + lx;
+                const ipy = pl.innerUv.y + ly;
+                const ii = (ipy * 64 + ipx) * 4;
+                if (skinData[ii + 3] > 0) {
+                  ctx.fillStyle = `rgba(${skinData[ii]},${skinData[ii + 1]},${skinData[ii + 2]},0.28)`;
+                  ctx.fillRect(sx, sy, z, z);
+                }
+              }
+
+              const ov = previewMap.get(py * 64 + px);
+              let r, g, b, a;
+              if (ov) {
+                [r, g, b, a] = ov;
+              } else {
+                const i = (py * 64 + px) * 4;
+                r = skinData[i]; g = skinData[i + 1]; b = skinData[i + 2]; a = skinData[i + 3];
+              }
+              if (a > 0) {
+                ctx.fillStyle = `rgba(${r},${g},${b},${a / 255})`;
+                ctx.fillRect(sx, sy, z, z);
+              }
+            }
+          }
+
+          // Grid lines inside this face
+          if (this.showGrid) {
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let ix = 0; ix <= pl.uv.w; ix++) {
+              ctx.moveTo((pl.gx + ix) * z + 0.5, pl.gy * z);
+              ctx.lineTo((pl.gx + ix) * z + 0.5, (pl.gy + pl.uv.h) * z);
+            }
+            for (let iy = 0; iy <= pl.uv.h; iy++) {
+              ctx.moveTo(pl.gx * z, (pl.gy + iy) * z + 0.5);
+              ctx.lineTo((pl.gx + pl.uv.w) * z, (pl.gy + iy) * z + 0.5);
+            }
+            ctx.stroke();
+          }
+
+          // Crisp border around face
+          ctx.strokeStyle = this.selectedLayer === "inner" ? "rgba(59, 130, 246, 0.85)" : "rgba(250, 204, 21, 0.85)";
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(pl.gx * z, pl.gy * z, pl.uv.w * z, pl.uv.h * z);
+
+          // Hover pixel highlight inside this face
+          if (this.hoverPx) {
+            const [hx, hy] = this.hoverPx;
+            if (hx >= pl.uv.x && hx < pl.uv.x + pl.uv.w && hy >= pl.uv.y && hy < pl.uv.y + pl.uv.h) {
+              const sx = (pl.gx + (hx - pl.uv.x)) * z;
+              const sy = (pl.gy + (hy - pl.uv.y)) * z;
+              ctx.strokeStyle = "#facc15";
+              ctx.lineWidth = 2.2;
+              ctx.strokeRect(sx + 1, sy + 1, z - 2, z - 2);
+            }
+          }
+        }
+      }
+    }
+
+    _updateStatusReadout(px, py) {
+      this.dom.statusCoord.textContent = `坐标: (${px}, ${py})`;
+      const info = window.MCSkinUV.hitTestUV(px, py, this.slim);
+      if (info) {
+        this.dom.statusPart.textContent = `${info.partName} · ${info.layerName} · ${info.faceName}`;
+      } else {
+        this.dom.statusPart.textContent = "未使用的贴图空白区";
+      }
+    }
+
+    _pickColorAt(px, py) {
+      const d = this.skinCtx.getImageData(px, py, 1, 1).data;
+      if (d[3] > 0) {
+        this.setColor(rgbaToHex(d[0], d[1], d[2]), true);
+        return;
+      }
+      // If picking transparent pixel on Outer layer with onion-skin, pick corresponding Inner pixel!
+      const info = window.MCSkinUV.hitTestUV(px, py, this.slim);
+      if (info && info.layer === "outer") {
+        const parts = window.MCSkinUV.getPartsSpec(this.slim);
+        const part = parts.find((p) => p.id === info.partId);
+        const ir = part.inner.faces[info.faceKey];
+        const dIn = this.skinCtx.getImageData(ir.x + info.localX, ir.y + info.localY, 1, 1).data;
+        if (dIn[3] > 0) {
+          this.setColor(rgbaToHex(dIn[0], dIn[1], dIn[2]), true);
+        }
+      }
+    }
+
+    _computePaintColor(px, py, baseRgba) {
+      if (!this.noiseBrush) return baseRgba;
+      const jitter = Math.round((Math.random() - 0.5) * 26);
+      return [
+        Math.max(0, Math.min(255, baseRgba[0] + jitter)),
+        Math.max(0, Math.min(255, baseRgba[1] + jitter)),
+        Math.max(0, Math.min(255, baseRgba[2] + jitter)),
+        baseRgba[3],
+      ];
+    }
+
+    _paintSinglePixel(imgData, px, py) {
+      if (px < 0 || px >= 64 || py < 0 || py >= 64) return;
+      const key = py * 64 + px;
+      const d = imgData.data;
+      const idx = key * 4;
+
+      if (this.tool === "eraser") {
+        d[idx] = 0; d[idx + 1] = 0; d[idx + 2] = 0; d[idx + 3] = 0;
+        return;
+      }
+
+      if (this.tool === "lighten" || this.tool === "darken") {
+        if (this.strokeVisited.has(key)) return;
+        this.strokeVisited.add(key);
+        if (d[idx + 3] === 0) return;
+        const delta = this.tool === "lighten" ? 14 : -14;
+        d[idx]     = Math.max(0, Math.min(255, d[idx] + delta));
+        d[idx + 1] = Math.max(0, Math.min(255, d[idx + 1] + delta));
+        d[idx + 2] = Math.max(0, Math.min(255, d[idx + 2] + delta));
+        return;
+      }
+
+      // Pencil
+      if (this.noiseBrush && this.strokeVisited.has(key)) return;
+      this.strokeVisited.add(key);
+      const rgba = this._computePaintColor(px, py, hexToRgba(this.colorHex));
+      d[idx] = rgba[0];
+      d[idx + 1] = rgba[1];
+      d[idx + 2] = rgba[2];
+      d[idx + 3] = 255;
+    }
+
+    _applyBrushPoint(cx, cy) {
+      const img = this.skinCtx.getImageData(0, 0, 64, 64);
+      const infoCenter = window.MCSkinUV.hitTestUV(cx, cy, this.slim);
+      const half = Math.floor(this.brushSize / 2);
+
+      for (let dy = -half; dy < -half + this.brushSize; dy++) {
+        for (let dx = -half; dx < -half + this.brushSize; dx++) {
+          const px = cx + dx;
+          const py = cy + dy;
+          if (px < 0 || px >= 64 || py < 0 || py >= 64) continue;
+          // Keep >1px brushes bounded inside the active face when in Part Unfolded View so edges don't bleed onto adjacent UV faces!
+          if (this.viewMode === "part" && infoCenter) {
+            const r = infoCenter.rect;
+            if (px < r.x || px >= r.x + r.w || py < r.y || py >= r.y + r.h) continue;
+          }
+          this._paintSinglePixel(img, px, py);
+          if (this.mirrorX) {
+            const m = window.MCSkinUV.getMirrorPixel(px, py, this.slim);
+            if (m) this._paintSinglePixel(img, m.x, m.y);
+          }
+        }
+      }
+      this.skinCtx.putImageData(img, 0, 0);
+    }
+
+    _floodFill(startX, startY) {
+      const img = this.skinCtx.getImageData(0, 0, 64, 64);
+      const d = img.data;
+      const fillRgba = hexToRgba(this.colorHex);
+
+      const doFillOne = (sx, sy) => {
+        const info = window.MCSkinUV.hitTestUV(sx, sy, this.slim);
+        const minX = info ? info.rect.x : 0;
+        const minY = info ? info.rect.y : 0;
+        const maxX = info ? info.rect.x + info.rect.w - 1 : 63;
+        const maxY = info ? info.rect.y + info.rect.h - 1 : 63;
+
+        const si = (sy * 64 + sx) * 4;
+        const tr = d[si], tg = d[si + 1], tb = d[si + 2], ta = d[si + 3];
+        if (!this.noiseBrush && tr === fillRgba[0] && tg === fillRgba[1] && tb === fillRgba[2] && ta === 255) {
+          return;
+        }
+
+        const visited = new Uint8Array(64 * 64);
+        const queue = [[sx, sy]];
+        visited[sy * 64 + sx] = 1;
+
+        while (queue.length) {
+          const [x, y] = queue.pop();
+          const idx = (y * 64 + x) * 4;
+          const col = this._computePaintColor(x, y, fillRgba);
+          d[idx] = col[0]; d[idx + 1] = col[1]; d[idx + 2] = col[2]; d[idx + 3] = 255;
+
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+            if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
+            const nk = ny * 64 + nx;
+            if (visited[nk]) continue;
+            const ni = nk * 4;
+            if (d[ni] === tr && d[ni + 1] === tg && d[ni + 2] === tb && d[ni + 3] === ta) {
+              visited[nk] = 1;
+              queue.push([nx, ny]);
+            }
+          }
+        }
+      };
+
+      doFillOne(startX, startY);
+      if (this.mirrorX) {
+        const m = window.MCSkinUV.getMirrorPixel(startX, startY, this.slim);
+        if (m) doFillOne(m.x, m.y);
+      }
+      this.skinCtx.putImageData(img, 0, 0);
+      this.renderer3d.uploadTexture();
+      this.render2D();
+    }
+
+    _buildShapePixels(x0, y0, x1, y1) {
+      const rgba = hexToRgba(this.colorHex);
+      const pts = [];
+      if (this.tool === "line") {
+        for (const [x, y] of bresenhamLine(x0, y0, x1, y1)) {
+          pts.push([x, y]);
+        }
+      } else if (this.tool === "rect") {
+        const minX = Math.min(x0, x1), maxX = Math.max(x0, x1);
+        const minY = Math.min(y0, y1), maxY = Math.max(y0, y1);
+        for (let y = minY; y <= maxY; y++) {
+          for (let x = minX; x <= maxX; x++) {
+            if (x === minX || x === maxX || y === minY || y === maxY) {
+              pts.push([x, y]);
+            }
+          }
+        }
+      }
+      const out = [];
+      for (const [px, py] of pts) {
+        if (px >= 0 && px < 64 && py >= 0 && py < 64) {
+          out.push([px, py, this._computePaintColor(px, py, rgba)]);
+          if (this.mirrorX) {
+            const m = window.MCSkinUV.getMirrorPixel(px, py, this.slim);
+            if (m) out.push([m.x, m.y, this._computePaintColor(m.x, m.y, rgba)]);
+          }
+        }
+      }
+      return out;
+    }
+
+    _commitStroke() {
+      this.setColor(this.colorHex, true);
+      this._pushHistory();
+      this.renderer3d.uploadTexture();
+      this.render2D();
+    }
+
+    _on2DPointerDown(e) {
+      if (this.tool === "pan") {
+        this.isPanning2D = true;
+        this.panStart = [e.clientX, e.clientY, this.dom.canvasViewport?.scrollLeft || 0, this.dom.canvasViewport?.scrollTop || 0];
+        return;
+      }
+      if (e.button === 2 || e.altKey || this.tool === "eyedropper") {
+        const p = this._clientToSkinPixel(e.clientX, e.clientY);
+        if (p) this._pickColorAt(p[0], p[1]);
+        return;
+      }
+      if (e.button !== 0) return;
+
+      const p = this._clientToSkinPixel(e.clientX, e.clientY);
+      if (!p) return;
+
+      if (this.tool === "bucket") {
+        this._floodFill(p[0], p[1]);
+        this._commitStroke();
+        return;
+      }
+
+      this.isDrawing2D = true;
+      this.strokeVisited.clear();
+      if (this.tool === "line" || this.tool === "rect") {
+        this.shapeStartPx = p;
+        this.previewOverlay = this._buildShapePixels(p[0], p[1], p[0], p[1]);
+        this.render2D();
+        return;
+      }
+
+      this.lastPx2D = p;
+      this._applyBrushPoint(p[0], p[1]);
+      this.renderer3d.uploadTexture();
+      this.render2D();
+    }
+
+    _on2DPointerMove(e) {
+      if (this.isPanning2D && this.panStart && this.dom.canvasViewport) {
+        this.dom.canvasViewport.scrollLeft = this.panStart[2] - (e.clientX - this.panStart[0]);
+        this.dom.canvasViewport.scrollTop = this.panStart[3] - (e.clientY - this.panStart[1]);
+        return;
+      }
+      const p = this._clientToSkinPixel(e.clientX, e.clientY);
+      if (p) {
+        this.hoverPx = p;
+        this.renderer3d.hoverPx = p;
+        this._updateStatusReadout(p[0], p[1]);
+      }
+
+      if (!this.isDrawing2D) {
+        if (p) this.render2D();
+        return;
+      }
+      if (!p) return;
+
+      if (this.tool === "line" || this.tool === "rect") {
+        this.previewOverlay = this._buildShapePixels(this.shapeStartPx[0], this.shapeStartPx[1], p[0], p[1]);
+        this.render2D();
+        return;
+      }
+
+      if (this.lastPx2D) {
+        // Interpolate line only if on the same face or in full view
+        const i1 = window.MCSkinUV.hitTestUV(this.lastPx2D[0], this.lastPx2D[1], this.slim);
+        const i2 = window.MCSkinUV.hitTestUV(p[0], p[1], this.slim);
+        const sameFace = i1 && i2 && i1.partId === i2.partId && i1.layer === i2.layer && i1.faceKey === i2.faceKey;
+        if (this.viewMode === "full" || sameFace) {
+          for (const [lx, ly] of bresenhamLine(this.lastPx2D[0], this.lastPx2D[1], p[0], p[1])) {
+            this._applyBrushPoint(lx, ly);
+          }
+        } else {
+          this._applyBrushPoint(p[0], p[1]);
+        }
+      } else {
+        this._applyBrushPoint(p[0], p[1]);
+      }
+      this.lastPx2D = p;
+      this.renderer3d.uploadTexture();
+      this.render2D();
+    }
+
+    _on2DPointerUp() {
+      if (this.isPanning2D) {
+        this.isPanning2D = false;
+        this.panStart = null;
+        return;
+      }
+      if (!this.isDrawing2D) return;
+      this.isDrawing2D = false;
+
+      if ((this.tool === "line" || this.tool === "rect") && this.previewOverlay) {
+        const img = this.skinCtx.getImageData(0, 0, 64, 64);
+        const d = img.data;
+        for (const [px, py, rgba] of this.previewOverlay) {
+          const i = (py * 64 + px) * 4;
+          d[i] = rgba[0]; d[i + 1] = rgba[1]; d[i + 2] = rgba[2]; d[i + 3] = rgba[3];
+        }
+        this.skinCtx.putImageData(img, 0, 0);
+        this.previewOverlay = null;
+        this.shapeStartPx = null;
+      }
+
+      this.lastPx2D = null;
+      this._commitStroke();
+    }
+
+    importPNGFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          if (img.width === 64 && (img.height === 64 || img.height === 32)) {
+            this.skinCtx.clearRect(0, 0, 64, 64);
+            this.skinCtx.drawImage(img, 0, 0);
+            if (img.height === 32) {
+              window.MCSkinUV.upgradeLegacy64x32(this.skinCtx);
+            }
+            this._pushHistory();
+            this.renderer3d.uploadTexture();
+            this.render2D();
+          } else {
+            alert(`不支持的图片尺寸 (${img.width}x${img.height})，请导入标准的 64x64 或旧版 64x32 PNG 皮肤文件！`);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    exportPNG() {
+      const fname = `mc_skin_${this.slim ? "alex_3px" : "steve_4px"}_64x64.png`;
+      const dataUrl = this.skinCanvas.toDataURL("image/png");
+      const modal = document.getElementById("exportModal");
+      const modalImg = document.getElementById("exportModalImg");
+      const directLink = document.getElementById("exportDirectLink");
+      if (modal && modalImg && directLink) {
+        modalImg.src = dataUrl;
+        directLink.href = dataUrl;
+        directLink.download = fname;
+        modal.classList.add("open");
+      }
+      // If served via local LAN server (http:// on private LAN), also auto-save directly to PC D:\PCL2!
+      if (location.protocol === "http:" && !location.hostname.endsWith("github.io")) {
+        fetch("/save-skin", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: fname, dataUrl }),
+        }).catch(() => {});
+      }
+      this.skinCanvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }, "image/png");
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    global.skinApp = new SkinEditorApp();
+  });
+})(window);
+
+</script>
+</body>
+</html>
