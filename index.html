@@ -159,6 +159,7 @@ html, body {
   display: grid;
   grid-template-columns: 268px 1fr 340px;
   height: calc(100vh - 54px);
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -166,6 +167,9 @@ html, body {
   background: var(--panel);
   padding: 12px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -293,6 +297,7 @@ html, body {
   background: var(--bg);
   overflow: hidden;
   min-width: 0;
+  min-height: 0;
 }
 
 .stage-toolbar {
@@ -315,13 +320,19 @@ html, body {
 .canvas-viewport {
   position: relative;
   overflow: auto;
-  display: grid;
-  place-items: center;
-  padding: 18px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px;
 }
 
 .pixel-canvas-wrap {
   position: relative;
+  margin: auto;
+  flex-shrink: 0;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -445,12 +456,24 @@ canvas.pixel-art {
 }
 
 @media (max-width: 960px) {
+  html, body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
   .app-shell {
-    grid-template-rows: auto 1fr 54px;
-    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
   }
 
   .topbar {
+    flex-shrink: 0;
     padding: 8px 10px;
     flex-wrap: wrap;
     gap: 6px;
@@ -463,6 +486,8 @@ canvas.pixel-art {
   .topbar-actions {
     width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
     flex-wrap: nowrap;
     padding-bottom: 2px;
   }
@@ -475,9 +500,12 @@ canvas.pixel-art {
   }
 
   .workspace {
-    display: block;
+    flex: 1 1 0%;
+    display: flex;
+    flex-direction: column;
     position: relative;
-    height: 100%;
+    height: auto;
+    min-height: 0;
     overflow: hidden;
   }
 
@@ -486,27 +514,44 @@ canvas.pixel-art {
   .sidebar-right {
     display: none;
     width: 100%;
-    height: 100%;
+    flex: 1 1 0%;
+    height: auto;
+    min-height: 0;
     border: none;
   }
 
   .workspace[data-mob-tab="canvas"] .center-stage {
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
+    display: flex;
+    flex-direction: column;
   }
 
   .workspace[data-mob-tab="tools"] .sidebar-left,
   .workspace[data-mob-tab="3d"] .sidebar-right {
     display: flex;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding-bottom: 28px;
   }
 
   .stage-toolbar {
+    flex-shrink: 0;
     padding: 6px 8px;
     gap: 6px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    flex-wrap: nowrap;
+  }
+
+  .stage-toolbar > div,
+  .part-tabs {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
   }
 
   .mobile-quickbar {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -514,6 +559,8 @@ canvas.pixel-art {
     background: var(--panel-alt);
     border-bottom: 1px solid var(--border);
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
   }
 
   .mobile-quickbar .btn {
@@ -523,19 +570,33 @@ canvas.pixel-art {
   }
 
   .canvas-viewport {
-    padding: 10px;
+    flex: 1 1 0%;
+    min-height: 0;
+    padding: 24px;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+  }
+
+  .statusbar {
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 5px 10px;
   }
 
   .preview-box {
-    height: 52dvh;
+    height: 320px;
+    flex-shrink: 0;
   }
 
   .mobile-nav {
+    flex-shrink: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     background: var(--panel);
     border-top: 1px solid var(--border);
-    height: 54px;
+    min-height: 54px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .mob-tab-btn {
@@ -550,6 +611,7 @@ canvas.pixel-art {
     align-items: center;
     justify-content: center;
     gap: 2px;
+    padding: 6px 0;
   }
 
   .mob-tab-btn.active {
@@ -1793,8 +1855,9 @@ canvas.pixel-art {
       this.selectedLayer = "inner"; // 'inner' | 'outer'
       this.onionSkin = true;
       this.showGrid = true;
-      this.zoomPart = 22;
-      this.zoomFull = 9;
+      const isNarrow = window.innerWidth <= 768;
+      this.zoomPart = isNarrow ? Math.max(9, Math.floor((window.innerWidth - 36) / 36)) : 22;
+      this.zoomFull = isNarrow ? Math.max(5, Math.floor((window.innerWidth - 36) / 64)) : 9;
 
       this.tool = "pencil"; // pencil | eraser | bucket | eyedropper | lighten | darken | line | rect
       this.brushSize = 1;
@@ -1815,6 +1878,8 @@ canvas.pixel-art {
       this.hoverPx = null;
 
       this._bindDOM();
+      this.dom.zoomSlider.value = this.zoomPart;
+      this.dom.zoomLabel.textContent = this.zoomPart + "x";
       this._initPalette();
       this._loadInitialSkin();
 
@@ -2001,11 +2066,76 @@ canvas.pixel-art {
         if (file && file.type === "image/png") this.importPNGFile(file);
       });
 
-      // 2D Canvas Mouse / Pointer Events
+      // 2D Canvas Mouse / Pointer Events + Mobile 2-Finger Pan & Pinch-Zoom
       const c2d = this.dom.canvas2d;
-      c2d.addEventListener("pointerdown", (e) => this._on2DPointerDown(e));
-      window.addEventListener("pointermove", (e) => this._on2DPointerMove(e));
-      window.addEventListener("pointerup", (e) => this._on2DPointerUp(e));
+      this.activePointers2D = new Map();
+      let twoFingerStart = null;
+
+      c2d.addEventListener("pointerdown", (e) => {
+        this.activePointers2D.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (this.activePointers2D.size >= 2) {
+          // Cancel any 1-finger stroke and switch cleanly to 2-finger pan + pinch zoom!
+          if (this.isDrawing2D && this.historyIndex >= 0) {
+            const arr = new Uint8ClampedArray(this.history[this.historyIndex]);
+            this.skinCtx.putImageData(new ImageData(arr, 64, 64), 0, 0);
+            this.renderer3d.uploadTexture();
+            this.render2D();
+          }
+          this.isDrawing2D = false;
+          this.isPanning2D = false;
+          this.previewOverlay = null;
+          const pts = Array.from(this.activePointers2D.values());
+          twoFingerStart = {
+            midX: (pts[0].x + pts[1].x) / 2,
+            midY: (pts[0].y + pts[1].y) / 2,
+            dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+            scrollLeft: this.dom.canvasViewport?.scrollLeft || 0,
+            scrollTop: this.dom.canvasViewport?.scrollTop || 0,
+            zoom: this.viewMode === "part" ? this.zoomPart : this.zoomFull,
+          };
+          return;
+        }
+        try { c2d.setPointerCapture(e.pointerId); } catch (_) {}
+        this._on2DPointerDown(e);
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (this.activePointers2D.has(e.pointerId)) {
+          this.activePointers2D.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (this.activePointers2D.size >= 2 && twoFingerStart && this.dom.canvasViewport) {
+          const pts = Array.from(this.activePointers2D.values());
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+
+          if (twoFingerStart.dist > 15) {
+            const newZoom = Math.max(5, Math.min(32, Math.round(twoFingerStart.zoom * (dist / twoFingerStart.dist))));
+            const curZoom = this.viewMode === "part" ? this.zoomPart : this.zoomFull;
+            if (newZoom !== curZoom) {
+              if (this.viewMode === "part") this.zoomPart = newZoom;
+              else this.zoomFull = newZoom;
+              this.dom.zoomSlider.value = newZoom;
+              this.dom.zoomLabel.textContent = newZoom + "x";
+              this.layoutAndRender2D();
+            }
+          }
+          this.dom.canvasViewport.scrollLeft = twoFingerStart.scrollLeft - (midX - twoFingerStart.midX);
+          this.dom.canvasViewport.scrollTop = twoFingerStart.scrollTop - (midY - twoFingerStart.midY);
+          return;
+        }
+        this._on2DPointerMove(e);
+      });
+
+      const finishPointer2D = (e) => {
+        this.activePointers2D.delete(e.pointerId);
+        if (this.activePointers2D.size < 2) {
+          twoFingerStart = null;
+        }
+        this._on2DPointerUp(e);
+      };
+      window.addEventListener("pointerup", finishPointer2D);
+      window.addEventListener("pointercancel", finishPointer2D);
       c2d.addEventListener("pointerleave", () => {
         if (!this.isDrawing2D) {
           this.hoverPx = null;
@@ -2263,6 +2393,9 @@ canvas.pixel-art {
       document.querySelectorAll("[data-tool]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tool === t);
       });
+      if (this.dom.canvas2d) {
+        this.dom.canvas2d.style.cursor = t === "pan" ? "grab" : "crosshair";
+      }
     }
 
     _loadInitialSkin() {
